@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Mô Phỏng Đào Tạo Điện: Đấu Nối Công Tơ 1 Pha</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,17 +15,18 @@
   <script src="../../shared/js/theme.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-sky-600 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Bỏ qua tới nội dung chính</a>
 
   <!-- ==================== HEADER ==================== -->
   <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand / Title -->
       <div class="flex items-center gap-3">
-        <a href="../../index.html" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all shrink-0" title="Quay lại danh mục bài mô phỏng">
+        <a href="../../index.html" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors duration-150 shrink-0" title="Quay lại danh mục bài mô phỏng">
           ← Danh mục
         </a>
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-6 h-6 text-white" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
           </svg>
         </div>
@@ -42,17 +44,17 @@
       <div class="flex flex-wrap items-center gap-2">
         <!-- Mode Switcher -->
         <div class="bg-slate-800 p-1 rounded-xl flex items-center border border-slate-700">
-          <button id="btnModeGuided" onclick="setMode('guided')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow">
+          <button id="btnModeGuided" onclick="setMode('guided')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 bg-sky-600 text-white shadow">
             Hướng dẫn
           </button>
-          <button id="btnModePractice" onclick="setMode('practice')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          <button id="btnModePractice" onclick="setMode('practice')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 text-slate-300 hover:text-white">
             Tự thực hành
           </button>
         </div>
 
         <!-- X-Ray Internal Circuit Toggle -->
-        <button id="btnXray" onclick="toggleXray()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5" title="Xem cấu tạo cuộn dòng và cuộn áp bên trong công tơ">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnXray" aria-pressed="false" onclick="toggleXray()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors duration-150 flex items-center gap-1.5" title="Xem cấu tạo cuộn dòng và cuộn áp bên trong công tơ">
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
           </svg>
@@ -60,23 +62,23 @@
         </button>
 
         <!-- Theme Toggle -->
-        <button id="btnThemeToggle" data-theme-toggle onclick="window.SimTheme.toggle()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5" title="Chuyển sang giao diện Sáng">
-          <svg data-theme-icon="sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnThemeToggle" data-theme-toggle onclick="window.SimTheme.toggle()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-colors duration-150 flex items-center gap-1.5" title="Chuyển sang giao diện Sáng">
+          <svg data-theme-icon="sun" aria-hidden="true" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4" />
             <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
           </svg>
-          <svg data-theme-icon="moon" class="w-4 h-4 text-sky-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg data-theme-icon="moon" aria-hidden="true" class="w-4 h-4 text-sky-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
           </svg>
           <span data-theme-label>Sáng</span>
         </button>
 
         <!-- Sound Toggle -->
-        <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-emerald-400 hover:bg-slate-700 transition-all flex items-center gap-1.5" title="Bật/tắt âm thanh mô phỏng">
-          <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnSound" aria-label="Bật/tắt âm thanh mô phỏng" aria-pressed="true" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-emerald-400 hover:bg-slate-700 transition-colors duration-150 flex items-center gap-1.5" title="Bật/tắt âm thanh mô phỏng">
+          <svg id="iconSoundOn" aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
-          <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="iconSoundOff" aria-hidden="true" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
           </svg>
@@ -86,15 +88,15 @@
   </header>
 
   <!-- Inline Toast Notification (No alert() used) -->
-  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-all duration-300 opacity-0 -translate-y-3 w-[92vw] max-w-md flex justify-center">
+  <div id="toastContainer" role="status" aria-live="polite" aria-atomic="true" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-[transform,opacity] duration-200 opacity-0 -translate-y-full w-[92vw] max-w-md flex justify-center">
     <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md">
-      <span id="toastIcon">⚠️</span>
+      <span id="toastIcon" aria-hidden="true">⚠️</span>
       <span id="toastMsg">Thông báo</span>
     </div>
   </div>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
     <!-- LEFT/MAIN COLUMN: INTERACTIVE SIMULATION BOARD (8 cols on lg) -->
     <section class="lg:col-span-8 flex flex-col gap-3">
@@ -104,15 +106,15 @@
         <!-- Wire Color Picker & Remove Tool -->
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs font-semibold text-slate-400 mr-0.5 hidden sm:inline">Chọn dây:</span>
-          <button id="btnWireRed" onclick="selectWireColor('red')" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-red-500 bg-red-500/15 text-red-300 transition-all shadow-sm">
+          <button id="btnWireRed" onclick="selectWireColor('red')" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-red-500 bg-red-500/15 text-red-300 transition-[background-color,border-color,color,transform] duration-150 shadow-sm">
             <span class="w-3.5 h-3.5 rounded-full bg-red-500 ring-2 ring-red-300/50"></span>
             Pha L (Đỏ)
           </button>
-          <button id="btnWireBlue" onclick="selectWireColor('blue')" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-blue-500/60 transition-all">
+          <button id="btnWireBlue" onclick="selectWireColor('blue')" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-blue-500/60 transition-[background-color,border-color,color,transform] duration-150">
             <span class="w-3.5 h-3.5 rounded-full bg-blue-500 ring-2 ring-blue-300/40"></span>
             Trung tính N (Xanh)
           </button>
-          <button id="btnToolRemove" onclick="toggleRemoveTool()" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-rose-500/70 hover:text-rose-200 transition-all" title="Bật chế độ tháo từng sợi dây">
+          <button id="btnToolRemove" onclick="toggleRemoveTool()" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-rose-500/70 hover:text-rose-200 transition-[background-color,border-color,color,transform] duration-150" title="Bật chế độ tháo từng sợi dây">
             <span>✂️</span>
             <span>Tháo dây</span>
           </button>
@@ -120,26 +122,26 @@
 
         <!-- Flow Visualization Mode Toggle (Current vs Power) -->
         <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-700/80">
-          <button id="btnFlowCurrent" onclick="setFlowMode('current')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Hiển thị chiều dòng điện khép kín (đi pha L, về trung tính N)">
+          <button id="btnFlowCurrent" onclick="setFlowMode('current')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Hiển thị chiều dòng điện khép kín (đi pha L, về trung tính N)">
             ⚡ Dòng điện (I)
           </button>
-          <button id="btnFlowPower" onclick="setFlowMode('power')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent" title="Hiển thị hướng truyền năng lượng / dòng công suất từ Nguồn đến Tải">
+          <button id="btnFlowPower" onclick="setFlowMode('power')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 text-slate-400 hover:text-white border border-transparent" title="Hiển thị hướng truyền năng lượng / dòng công suất từ Nguồn đến Tải">
             🔋 Công suất (P)
           </button>
         </div>
 
         <!-- Primary Action Buttons -->
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnPowerToggle" onclick="toggleMCB1()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all active:scale-95">
+          <button id="btnPowerToggle" onclick="toggleMCB1()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-[background-color,border-color,color,transform] duration-150 active:scale-95">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
             </svg>
             <span id="btnPowerText">CB Tổng: OFF</span>
           </button>
-          <button id="btnPowerToggle2" onclick="toggleMCB2()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-all active:scale-95">
+          <button id="btnPowerToggle2" onclick="toggleMCB2()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-[background-color,border-color,color,transform] duration-150 active:scale-95">
             <span id="btnPowerText2">CB Tải: OFF</span>
           </button>
-          <button onclick="clearAllWires()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all" title="Tháo toàn bộ dây dẫn và đặt lại kWh">
+          <button onclick="clearAllWires()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-[background-color,border-color,color,transform] duration-150" title="Tháo toàn bộ dây dẫn và đặt lại kWh">
             Xóa tất cả
           </button>
         </div>
@@ -178,7 +180,7 @@
 
         <!-- Helper hint badge -->
         <div id="helperHintBadge" class="absolute top-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-2 bg-slate-950/75 border border-slate-700/80 px-3 py-1.5 rounded-xl text-[11px] text-slate-300 backdrop-blur">
-          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          <span class="w-2 h-2 rounded-full bg-sky-400" aria-hidden="true"></span>
           <span>Chạm 2 cực để nối dây • Bật ✂️ Tháo dây để gỡ từng dây • Phóng to để kéo trượt</span>
         </div>
 
@@ -190,18 +192,18 @@
 
         <!-- Floating Mobile Zoom & Fullscreen Controls -->
         <div class="absolute bottom-3 right-3 z-20 flex items-center gap-1 bg-slate-950/90 border border-slate-700/90 p-1 rounded-xl shadow-xl backdrop-blur">
-          <button onclick="zoomBoard(-0.3)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base flex items-center justify-center transition-all" title="Thu nhỏ">
+          <button onclick="zoomBoard(-0.3)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base flex items-center justify-center transition-[background-color,border-color,color,transform] duration-150" title="Thu nhỏ">
             −
           </button>
-          <button id="btnZoomReset" onclick="resetBoardView()" class="px-2 h-8 sm:h-9 rounded-lg bg-slate-800/70 hover:bg-slate-700 active:scale-95 text-slate-200 font-mono-lcd font-bold text-[11px] flex items-center justify-center transition-all min-w-[46px]" title="Đặt lại góc nhìn 100%">
+          <button id="btnZoomReset" onclick="resetBoardView()" class="px-2 h-8 sm:h-9 rounded-lg bg-slate-800/70 hover:bg-slate-700 active:scale-95 text-slate-200 font-mono-lcd font-bold text-[11px] flex items-center justify-center transition-[background-color,border-color,color,transform] duration-150 min-w-[46px]" title="Đặt lại góc nhìn 100%">
             100%
           </button>
-          <button onclick="zoomBoard(0.3)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base flex items-center justify-center transition-all" title="Phóng to">
+          <button onclick="zoomBoard(0.3)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base flex items-center justify-center transition-[background-color,border-color,color,transform] duration-150" title="Phóng to">
             +
           </button>
           <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <button id="btnFullscreen" onclick="toggleFullscreen()" class="px-2.5 h-8 sm:h-9 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-xs flex items-center gap-1 transition-all" title="Chế độ Toàn màn hình cho điện thoại">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button id="btnFullscreen" onclick="toggleFullscreen()" aria-label="Chế độ toàn màn hình" class="px-2.5 h-8 sm:h-9 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-xs flex items-center gap-1 transition-[background-color,transform] duration-150" title="Chế độ Toàn màn hình cho điện thoại">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
             </svg>
             <span class="hidden sm:inline" id="btnFullscreenText">Toàn màn hình</span>
@@ -283,7 +285,7 @@
             <text x="122" y="168" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">2P C40 • Trước ĐĐ</text>
 
             <!-- Interactive Toggle Switch Recess -->
-            <g id="mcb1SwitchInteractive" onclick="toggleMCB1()" style="cursor: pointer;">
+            <g id="mcb1SwitchInteractive" role="switch" tabindex="0" aria-checked="false" aria-label="Gạt CB Tổng (Nguồn)" onclick="toggleMCB1()" style="cursor: pointer;">
               <rect x="80" y="180" width="84" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2" />
               <rect id="mcb1Indicator" x="96" y="188" width="52" height="14" rx="3" fill="#22c55e" />
               <text id="mcb1IndicatorText" x="122" y="198" text-anchor="middle" fill="#052e16" font-size="9" font-weight="800">OFF</text>
@@ -378,7 +380,7 @@
             <text x="652" y="174" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="600">2P C32 • Bảo vệ Tải</text>
 
             <!-- Interactive Toggle Switch Recess -->
-            <g id="mcb2SwitchInteractive" onclick="toggleMCB2()" style="cursor: pointer;">
+            <g id="mcb2SwitchInteractive" role="switch" tabindex="0" aria-checked="false" aria-label="Gạt CB sau công tơ (Bảo vệ Tải)" onclick="toggleMCB2()" style="cursor: pointer;">
               <rect x="610" y="182" width="84" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2" />
               <rect id="mcb2Indicator" x="626" y="190" width="52" height="14" rx="3" fill="#22c55e" />
               <text id="mcb2IndicatorText" x="652" y="200" text-anchor="middle" fill="#052e16" font-size="9" font-weight="800">OFF</text>
@@ -468,7 +470,7 @@
             <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Dây đang đấu (<span id="wiredListCount">0</span>)</span>
             <span class="text-[11px] text-slate-500 hidden sm:inline">• Bấm dấu ✕ trên từng dây hoặc bật nút ✂️ Tháo dây để gỡ riêng từng sợi</span>
           </div>
-          <button onclick="undoLastWire()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all" title="Tháo dây vừa nối gần nhất">
+          <button onclick="undoLastWire()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-[background-color,border-color,color,transform] duration-150" title="Tháo dây vừa nối gần nhất">
             ↩ Gỡ dây gần nhất
           </button>
         </div>
@@ -484,25 +486,25 @@
           <span class="text-[11px] text-slate-500 hidden sm:inline">Hỗ trợ giảng viên minh họa lỗi sai & bảo vệ chọn lọc</span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="loadPreset('correct')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all">
+          <button onclick="loadPreset('correct')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-[background-color,border-color,color,transform] duration-150">
             ✅ Đấu đúng chuẩn
           </button>
-          <button onclick="loadPreset('short_upstream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 transition-all">
+          <button onclick="loadPreset('short_upstream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 transition-[background-color,border-color,color,transform] duration-150">
             💥 Ngắn mạch tại công tơ (Nhảy CB Tổng)
           </button>
-          <button onclick="loadPreset('short_downstream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-all">
+          <button onclick="loadPreset('short_downstream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-[background-color,border-color,color,transform] duration-150">
             ⚡ Ngắn mạch phía Tải (Nhảy CB sau công tơ)
           </button>
-          <button onclick="loadPreset('reverse')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all">
+          <button onclick="loadPreset('reverse')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-[background-color,border-color,color,transform] duration-150">
             🔄 Ngược cực 1-2
           </button>
-          <button onclick="loadPreset('swap_ln')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 transition-all">
+          <button onclick="loadPreset('swap_ln')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 transition-[background-color,border-color,color,transform] duration-150">
             ⚠️ Đảo pha L / N
           </button>
-          <button onclick="loadPreset('no_neutral')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-all">
+          <button onclick="loadPreset('no_neutral')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-[background-color,border-color,color,transform] duration-150">
             🔌 Mất trung tính công tơ
           </button>
-          <button onclick="loadPreset('bypass')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-all">
+          <button onclick="loadPreset('bypass')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-[background-color,border-color,color,transform] duration-150">
             🚫 Đấu tắt qua công tơ
           </button>
         </div>
@@ -521,7 +523,7 @@
           </span>
         </div>
 
-        <div id="diagContent" class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
+        <div id="diagContent" aria-live="polite" class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
           <div id="diagTitle" class="text-sm font-bold text-white mb-1">Hệ thống đang ngắt điện</div>
           <p id="diagDesc" class="text-xs text-slate-300 leading-relaxed">
             Hãy nối dây từ CB Tổng qua Công tơ 1 pha, qua CB sau công tơ đến Tải tiêu thụ, sau đó đóng lần lượt CB Tổng → CB Tải để quan sát.
@@ -1009,6 +1011,9 @@
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', 'terminal-group');
         g.setAttribute('data-id', t.id);
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `Cực ${t.label}`);
 
         if (guideTargets.includes(t.id)) {
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -1073,6 +1078,13 @@
           const svgEl = document.getElementById('simSvg');
           if (svgEl && svgEl.dataset.justDragged) return;
           handleTerminalClick(t.id);
+        });
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            handleTerminalClick(t.id);
+          }
         });
 
         layer.appendChild(g);
@@ -1254,7 +1266,7 @@
         const isRed = w.color === 'red';
 
         const chip = document.createElement('div');
-        chip.className = `inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl text-[11px] font-semibold border transition-all ${
+        chip.className = `inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl text-[11px] font-semibold border transition-[background-color,border-color,color,transform] duration-150 ${
           isRed
             ? 'bg-red-500/10 border-red-500/35 text-red-200 hover:border-red-400'
             : 'bg-blue-500/10 border-blue-500/35 text-blue-200 hover:border-blue-400'
@@ -1524,17 +1536,17 @@
       const isBlue = !isRemove && state.selectedColor === 'blue';
 
       btnRed.className = isRed
-        ? 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-red-500 bg-red-500/15 text-red-300 transition-all shadow-sm'
-        : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-red-500/60 transition-all';
+        ? 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-red-500 bg-red-500/15 text-red-300 transition-[background-color,border-color,color,transform] duration-150 shadow-sm'
+        : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-red-500/60 transition-[background-color,border-color,color,transform] duration-150';
 
       btnBlue.className = isBlue
-        ? 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-blue-500 bg-blue-500/15 text-blue-300 transition-all shadow-sm'
-        : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-blue-500/60 transition-all';
+        ? 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-blue-500 bg-blue-500/15 text-blue-300 transition-[background-color,border-color,color,transform] duration-150 shadow-sm'
+        : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-blue-500/60 transition-[background-color,border-color,color,transform] duration-150';
 
       if (btnRemove) {
         btnRemove.className = isRemove
-          ? 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 border-rose-500 bg-rose-500/20 text-rose-200 transition-all shadow-sm'
-          : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-rose-500/70 hover:text-rose-200 transition-all';
+          ? 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 border-rose-500 bg-rose-500/20 text-rose-200 transition-[background-color,border-color,color,transform] duration-150 shadow-sm'
+          : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-rose-500/70 hover:text-rose-200 transition-[background-color,border-color,color,transform] duration-150';
       }
 
       if (fsRed && fsBlue && fsRemove) {
@@ -1551,6 +1563,17 @@
     }
 
     function clearAllWires() {
+      if (state.wires.length === 0 && state.kwh === 0 && state.mcbState === 'OFF' && state.mcb2State === 'OFF') {
+        showToast('Bảng mô phỏng đã trống.', 'info');
+        return;
+      }
+      const snapshot = {
+        wires: state.wires.map(w => ({ ...w })),
+        kwh: state.kwh,
+        mcbState: state.mcbState,
+        mcb2State: state.mcb2State
+      };
+
       state.mcbState = 'OFF';
       state.mcb2State = 'OFF';
       state.toolMode = 'wire';
@@ -1565,7 +1588,23 @@
       playSound('click');
       renderAll();
       updateDiagnostics(null);
-      showToast('Đã tháo toàn bộ dây dẫn và đặt lại chỉ số kWh.', 'info');
+      showToast('Đã tháo toàn bộ dây dẫn và đặt lại kWh.', 'info', 5000, {
+        label: 'Hoàn tác',
+        onClick: () => {
+          state.wires = snapshot.wires;
+          state.kwh = snapshot.kwh;
+          state.mcbState = snapshot.mcbState;
+          state.mcb2State = snapshot.mcb2State;
+          playSound('click');
+          if (state.mcbState === 'ON') {
+            evaluateLiveCircuit();
+          } else {
+            renderAll();
+            updateDiagnostics(null);
+          }
+          showToast('Đã khôi phục sơ đồ dây trước đó.', 'info', 2500);
+        }
+      });
     }
 
     function selectWireColor(color, silent = false) {
@@ -1585,8 +1624,8 @@
       const legend = document.getElementById('svgFlowLegendText');
 
       if (mode === 'power') {
-        btnP.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        btnI.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+        btnP.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        btnI.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 text-slate-400 hover:text-white border border-transparent';
         if (fsFlow) {
           fsFlow.textContent = '🔋 Công suất P';
           fsFlow.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/20 text-emerald-300';
@@ -1595,8 +1634,8 @@
           legend.textContent = '🔋 Chế độ Công suất (P): Năng lượng truyền MỘT CHIỀU (mũi tên xanh lá) từ Nguồn ➔ Công tơ ➔ CB sau công tơ ➔ Tải';
         }
       } else {
-        btnI.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        btnP.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+        btnI.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        btnP.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 text-slate-400 hover:text-white border border-transparent';
         if (fsFlow) {
           fsFlow.textContent = '⚡ Dòng I';
           fsFlow.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300';
@@ -1755,7 +1794,7 @@
         txt1.textContent = 'ON';
         txt1.setAttribute('fill', '#ffffff');
         lev1.setAttribute('transform', 'translate(0, 0)');
-        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/20 transition-all active:scale-95';
+        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/20 transition-[background-color,border-color,color,transform] duration-150 active:scale-95';
         btnTxt1.textContent = 'CB Tổng: ON';
         if (fsCB1) {
           fsCB1.textContent = 'CB Tổng: ON';
@@ -1766,7 +1805,7 @@
         txt1.textContent = 'TRIP';
         txt1.setAttribute('fill', '#0f172a');
         lev1.setAttribute('transform', 'translate(0, 12)');
-        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white shadow-lg transition-all active:scale-95';
+        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white shadow-lg transition-[background-color,border-color,color,transform] duration-150 active:scale-95';
         btnTxt1.textContent = 'CB Tổng: TRIP';
         if (fsCB1) {
           fsCB1.textContent = 'CB Tổng: TRIP';
@@ -1777,7 +1816,7 @@
         txt1.textContent = 'OFF';
         txt1.setAttribute('fill', '#052e16');
         lev1.setAttribute('transform', 'translate(0, 22)');
-        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all active:scale-95';
+        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-[background-color,border-color,color,transform] duration-150 active:scale-95';
         btnTxt1.textContent = 'CB Tổng: OFF';
         if (fsCB1) {
           fsCB1.textContent = 'CB Tổng: OFF';
@@ -1798,7 +1837,7 @@
         txt2.textContent = 'ON';
         txt2.setAttribute('fill', '#ffffff');
         lev2.setAttribute('transform', 'translate(0, 0)');
-        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white shadow-lg transition-all active:scale-95';
+        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white shadow-lg transition-[background-color,border-color,color,transform] duration-150 active:scale-95';
         btnTxt2.textContent = 'CB Tải: ON';
         if (fsCB2) {
           fsCB2.textContent = 'CB Tải: ON';
@@ -1809,7 +1848,7 @@
         txt2.textContent = 'TRIP';
         txt2.setAttribute('fill', '#0f172a');
         lev2.setAttribute('transform', 'translate(0, 12)');
-        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white shadow-lg transition-all active:scale-95';
+        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white shadow-lg transition-[background-color,border-color,color,transform] duration-150 active:scale-95';
         btnTxt2.textContent = 'CB Tải: TRIP';
         if (fsCB2) {
           fsCB2.textContent = 'CB Tải: TRIP';
@@ -1820,13 +1859,18 @@
         txt2.textContent = 'OFF';
         txt2.setAttribute('fill', '#052e16');
         lev2.setAttribute('transform', 'translate(0, 22)');
-        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-all active:scale-95';
+        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-[background-color,border-color,color,transform] duration-150 active:scale-95';
         btnTxt2.textContent = 'CB Tải: OFF';
         if (fsCB2) {
           fsCB2.textContent = 'CB Tải: OFF';
           fsCB2.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 border border-slate-600';
         }
       }
+
+      const mcb1El = document.getElementById('mcb1SwitchInteractive');
+      const mcb2El = document.getElementById('mcb2SwitchInteractive');
+      if (mcb1El) mcb1El.setAttribute('aria-checked', state.mcbState === 'ON' ? 'true' : 'false');
+      if (mcb2El) mcb2El.setAttribute('aria-checked', state.mcb2State === 'ON' ? 'true' : 'false');
 
       // Live Voltage Badge
       const badge = document.getElementById('powerStatusBadge');
@@ -1835,7 +1879,7 @@
 
       if (state.mcbState === 'ON') {
         badge.className = 'absolute top-3 right-3 z-10 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border bg-red-950/90 border-red-500/60 text-red-300 flex items-center gap-2';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 animate-ping';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
         badgeText.textContent = state.mcb2State === 'ON' ? 'CÓ ĐIỆN 220V (CB1 + CB2 ON)' : 'CÓ ĐIỆN 220V (CB TỔNG ON)';
       } else if (state.mcbState === 'TRIP') {
         badge.className = 'absolute top-3 right-3 z-10 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border bg-amber-950/90 border-amber-500/60 text-amber-300 flex items-center gap-2';
@@ -2003,7 +2047,7 @@
         const isCurrent = nextStep && nextStep.id === step.id;
 
         const item = document.createElement('div');
-        item.className = `p-2.5 rounded-xl border text-xs transition-all ${
+        item.className = `p-2.5 rounded-xl border text-xs transition-[background-color,border-color,color,transform] duration-150 ${
           done
             ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
             : wrongColor
@@ -2062,13 +2106,13 @@
       const panP = document.getElementById('practicePanel');
 
       if (mode === 'guided') {
-        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow';
-        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 bg-sky-600 text-white shadow';
+        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 text-slate-300 hover:text-white';
         panG.classList.remove('hidden');
         panP.classList.add('hidden');
       } else {
-        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-600 text-white shadow';
-        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 bg-amber-600 text-white shadow';
+        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 text-slate-300 hover:text-white';
         panP.classList.remove('hidden');
         panG.classList.add('hidden');
       }
@@ -2083,11 +2127,13 @@
       const cb2Xray = document.getElementById('cb2XrayLayer');
 
       if (state.xray) {
-        btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-sky-400 bg-sky-500/20 text-sky-300 transition-all flex items-center gap-1.5';
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-sky-400 bg-sky-500/20 text-sky-300 transition-colors duration-150 flex items-center gap-1.5';
         meterXray.setAttribute('opacity', '1');
         cb2Xray.setAttribute('opacity', '1');
       } else {
-        btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors duration-150 flex items-center gap-1.5';
         meterXray.setAttribute('opacity', '0');
         cb2Xray.setAttribute('opacity', '0');
       }
@@ -2101,12 +2147,14 @@
       const offIcon = document.getElementById('iconSoundOff');
 
       if (state.soundEnabled) {
+        btn.setAttribute('aria-pressed', 'true');
         btn.classList.remove('text-slate-400');
         btn.classList.add('text-emerald-400');
         onIcon.classList.remove('hidden');
         offIcon.classList.add('hidden');
         playSound('click');
       } else {
+        btn.setAttribute('aria-pressed', 'false');
         btn.classList.remove('text-emerald-400');
         btn.classList.add('text-slate-400');
         onIcon.classList.add('hidden');
@@ -2249,6 +2297,18 @@
      */
     window.onload = function () {
       canvasView.bindEvents();
+      const bindSwitchKey = (id, fn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fn();
+          }
+        });
+      };
+      bindSwitchKey('mcb1SwitchInteractive', toggleMCB1);
+      bindSwitchKey('mcb2SwitchInteractive', toggleMCB2);
       updateToolButtonsUI();
       renderAll();
       updateDiagnostics(null);

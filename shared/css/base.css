@@ -1,16 +1,51 @@
 /* Shared styles for all electrical training simulation modules */
 
+:root {
+  color-scheme: dark;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sim-canvas-bg: #0b1220;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   background-color: #0f172a;
   color: #e2e8f0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#simSvg,
+.is-panning {
   user-select: none;
   -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+select,
+input,
+[role="button"],
+[role="switch"] {
+  touch-action: manipulation;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sim-canvas-surface {
+  background-color: var(--sim-canvas-bg);
+}
+
+select,
+select option {
+  background-color: #020617;
+  color: #e2e8f0;
 }
 
 .font-mono-lcd {
   font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Animated electric current flow along SVG paths */
@@ -64,12 +99,14 @@ body {
   animation: boardShake 0.35s ease-in-out;
 }
 
-/* Guided terminal highlight pulse */
+/* Guided terminal highlight pulse (GPU compositor-friendly) */
 @keyframes guidePulse {
-  0%, 100% { r: 15; opacity: 0.9; stroke-width: 3; }
-  50% { r: 22; opacity: 0.25; stroke-width: 1.5; }
+  0%, 100% { transform: scale(0.94); opacity: 0.9; }
+  50% { transform: scale(1.36); opacity: 0.25; }
 }
 .guide-ring {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: guidePulse 1.3s ease-in-out infinite;
 }
 
@@ -96,12 +133,20 @@ body {
   animation: sparkFlash 0.45s ease-out forwards;
 }
 
-/* Interactive terminal hover */
+/* Interactive terminal hover & keyboard focus */
 .terminal-group {
   cursor: crosshair;
-  transition: transform 0.12s ease;
+  transition: transform 140ms var(--ease-out);
 }
-.terminal-group:hover .terminal-outer {
+.terminal-group:focus-visible,
+[role="switch"]:focus-visible {
+  outline: none;
+}
+.terminal-group:focus-visible .terminal-outer {
+  stroke: #38bdf8;
+  stroke-width: 3.5;
+}
+[role="switch"]:focus-visible > rect:first-of-type {
   stroke: #38bdf8;
   stroke-width: 3;
 }
@@ -110,20 +155,28 @@ body {
 .user-wire-hit {
   cursor: pointer;
 }
-.user-wire-group:hover .wire-main {
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75));
-}
 .wire-highlighted {
   filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.95)) !important;
   stroke-width: 8.5 !important;
 }
 .wire-delete-badge {
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 140ms var(--ease-out);
 }
-.wire-delete-badge:hover circle:nth-child(2) {
-  fill: #dc2626;
-  stroke: #ffffff;
+
+/* Gate hover effects to fine-pointer devices to prevent sticky touch highlights */
+@media (hover: hover) and (pointer: fine) {
+  .terminal-group:hover .terminal-outer {
+    stroke: #38bdf8;
+    stroke-width: 3;
+  }
+  .user-wire-group:hover .wire-main {
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75));
+  }
+  .wire-delete-badge:hover circle:nth-child(2) {
+    fill: #dc2626;
+    stroke: #ffffff;
+  }
 }
 
 /* Mobile-friendly Fullscreen Overlay Mode (works reliably on iOS Safari & Android) */
@@ -138,7 +191,8 @@ body {
   border: none !important;
   display: flex !important;
   flex-direction: column !important;
-  background-color: #0b1220 !important;
+  background-color: var(--sim-canvas-bg) !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .board-fullscreen #simSvg {
   flex: 1 1 auto;
@@ -168,6 +222,7 @@ body {
    ========================================================================== */
 html[data-theme="light"] {
   color-scheme: light;
+  --sim-canvas-bg: #f8fafc;
 }
 
 html[data-theme="light"] body {
@@ -373,10 +428,7 @@ html[data-theme="light"] [class~="hover:text-rose-200"]:hover {
   color: #9f1239 !important;
 }
 
-/* Native form controls & Legend swatches inside light mode */
-html[data-theme="light"] [class~="bg-[#0b1220]"] {
-  background-color: #f8fafc !important;
-}
+/* Legend swatches & card hover colors inside light mode */
 html[data-theme="light"] .group:hover [class~="group-hover:text-emerald-300"] {
   color: #047857 !important;
 }
@@ -393,9 +445,37 @@ html[data-theme="light"] select,
 html[data-theme="light"] input[type="range"] {
   color-scheme: light;
 }
+html[data-theme="light"] select,
+html[data-theme="light"] select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
 html[data-theme="light"] span.bg-slate-200 {
   background-color: #334155 !important;
 }
 html[data-theme="light"] span.border-slate-200 {
   border-color: #334155 !important;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .current-flow-fwd,
+  .current-flow-rev,
+  .power-flow-fwd,
+  .power-flow-rev,
+  .short-circuit-wire,
+  .shake-effect,
+  .guide-ring,
+  .fan-spinning,
+  .spark-anim,
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

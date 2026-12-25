@@ -20,6 +20,7 @@
     } = config;
 
     let isFullscreen = false;
+    let lastFocusedEl = null;
 
     function getSvg() {
       return document.getElementById(svgId);
@@ -72,15 +73,23 @@
 
       if (board && fsBar) {
         if (isFullscreen) {
+          lastFocusedEl = document.activeElement;
           board.classList.add('board-fullscreen');
           fsBar.classList.remove('hidden');
           if (fsText) fsText.textContent = 'Thu gọn';
           document.body.style.overflow = 'hidden';
+          const exitBtn = fsBar.querySelector('button:last-of-type');
+          if (exitBtn && typeof exitBtn.focus === 'function') exitBtn.focus();
         } else {
           board.classList.remove('board-fullscreen');
           fsBar.classList.add('hidden');
           if (fsText) fsText.textContent = 'Toàn màn hình';
           document.body.style.overflow = '';
+          const restoreTarget = (lastFocusedEl && typeof lastFocusedEl.focus === 'function')
+            ? lastFocusedEl
+            : document.getElementById('btnFullscreen');
+          lastFocusedEl = null;
+          if (restoreTarget && typeof restoreTarget.focus === 'function') restoreTarget.focus();
         }
       }
       if (onSound) onSound('click');
@@ -94,13 +103,28 @@
       let isPanning = false;
       let panStartClient = null;
       let panStartView = null;
+      let activePointerId = null;
       let pinchStartDist = null;
       let pinchStartZoom = 1;
 
-      svg.addEventListener('mousemove', (e) => {
-        if (onPointerMove) onPointerMove(e, svg);
+      function endPointerPan() {
+        if (isPanning) {
+          isPanning = false;
+          panStartClient = null;
+          panStartView = null;
+          svg.classList.remove('is-panning');
+          if (activePointerId !== null && typeof svg.releasePointerCapture === 'function') {
+            try { svg.releasePointerCapture(activePointerId); } catch (err) { /* ignore */ }
+          }
+          activePointerId = null;
+          setTimeout(() => { delete svg.dataset.justDragged; }, 60);
+        }
+      }
 
-        if (isPanning && panStartClient) {
+      svg.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'touch' && onPointerMove) onPointerMove(e, svg);
+
+        if (e.pointerType !== 'touch' && isPanning && panStartClient && (activePointerId === null || e.pointerId === activePointerId)) {
           const dxPx = e.clientX - panStartClient.x;
           const dyPx = e.clientY - panStartClient.y;
           if (Math.hypot(dxPx, dyPx) > 6) {
@@ -115,20 +139,24 @@
         }
       });
 
-      svg.addEventListener('mousedown', (e) => {
-        if (view.zoom <= 1) return;
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || e.button !== 0 || view.zoom <= 1) return;
         isPanning = true;
+        activePointerId = e.pointerId;
         panStartClient = { x: e.clientX, y: e.clientY };
         panStartView = { x: view.x, y: view.y };
         svg.classList.add('is-panning');
+        if (typeof svg.setPointerCapture === 'function') {
+          try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        }
       });
 
-      global.addEventListener('mouseup', () => {
-        if (isPanning) {
-          isPanning = false;
-          svg.classList.remove('is-panning');
-          setTimeout(() => { delete svg.dataset.justDragged; }, 60);
-        }
+      svg.addEventListener('pointerup', endPointerPan);
+      svg.addEventListener('pointercancel', endPointerPan);
+
+      global.addEventListener('blur', () => {
+        endPointerPan();
+        pinchStartDist = null;
       });
 
       global.addEventListener('keydown', (e) => {
@@ -140,6 +168,7 @@
       svg.addEventListener('touchstart', (e) => {
         if (e.touches.length === 2) {
           isPanning = false;
+          panStartClient = null;
           const t1 = e.touches[0], t2 = e.touches[1];
           pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
           pinchStartZoom = view.zoom;
@@ -177,11 +206,15 @@
         }
       }, { passive: false });
 
-      svg.addEventListener('touchend', () => {
+      function endTouchPan() {
         isPanning = false;
+        panStartClient = null;
         pinchStartDist = null;
         setTimeout(() => { delete svg.dataset.justDragged; }, 80);
-      });
+      }
+
+      svg.addEventListener('touchend', endTouchPan);
+      svg.addEventListener('touchcancel', endTouchPan);
 
       svg.addEventListener('click', () => {
         if (svg.dataset.justDragged) return;

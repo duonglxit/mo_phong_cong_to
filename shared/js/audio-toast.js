@@ -93,9 +93,56 @@
     const boxId = ids.boxId || 'toastBox';
     const iconId = ids.iconId || 'toastIcon';
     const msgId = ids.msgId || 'toastMsg';
+    const actionBtnId = ids.actionBtnId || 'toastActionBtn';
     let timer = null;
+    let remainingMs = 0;
+    let startedAt = 0;
+    let activeDuration = 0;
 
-    return function showToast(msg, type = 'info', durationMs = 3000) {
+    function clearTimer() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function hideToast() {
+      clearTimer();
+      const container = document.getElementById(containerId);
+      const box = document.getElementById(boxId);
+      if (!container) return;
+      container.style.transitionDuration = '150ms';
+      container.style.transitionTimingFunction = 'var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))';
+      container.classList.remove('opacity-100', 'translate-y-0');
+      container.classList.add('opacity-0', '-translate-y-full');
+      if (box) box.classList.remove('pointer-events-auto');
+    }
+
+    function startTimer(ms) {
+      clearTimer();
+      activeDuration = ms;
+      remainingMs = ms;
+      startedAt = Date.now();
+      timer = setTimeout(hideToast, ms);
+    }
+
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', () => {
+        if (!timer && remainingMs <= 0) return;
+        const container = document.getElementById(containerId);
+        if (!container || container.classList.contains('opacity-0')) return;
+        if (document.hidden) {
+          if (timer) {
+            remainingMs = Math.max(400, activeDuration - (Date.now() - startedAt));
+            clearTimer();
+          }
+        } else if (!timer && remainingMs > 0) {
+          startTimer(remainingMs);
+        }
+      });
+    }
+
+    return function showToast(msg, type = 'info', durationMs = 3000, action = null) {
       const container = document.getElementById(containerId);
       const box = document.getElementById(boxId);
       const icon = document.getElementById(iconId);
@@ -103,6 +150,9 @@
       if (!container || !box || !icon || !text) return;
 
       text.textContent = msg;
+      container.setAttribute('role', type === 'danger' ? 'alert' : 'status');
+      container.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
+      container.setAttribute('aria-atomic', 'true');
 
       if (type === 'danger') {
         icon.textContent = '💥';
@@ -115,14 +165,29 @@
         box.className = 'px-4 py-2.5 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md bg-slate-900/95 border-sky-500/70 text-sky-100';
       }
 
-      container.classList.remove('opacity-0', '-translate-y-3');
+      const prevBtn = document.getElementById(actionBtnId);
+      if (prevBtn) prevBtn.remove();
+
+      if (action && action.label && typeof action.onClick === 'function') {
+        box.classList.add('pointer-events-auto');
+        const btn = document.createElement('button');
+        btn.id = actionBtnId;
+        btn.type = 'button';
+        btn.textContent = action.label;
+        btn.className = 'ml-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400';
+        btn.addEventListener('click', () => {
+          hideToast();
+          action.onClick();
+        });
+        box.appendChild(btn);
+      }
+
+      container.style.transitionDuration = '220ms';
+      container.style.transitionTimingFunction = 'var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))';
+      container.classList.remove('opacity-0', '-translate-y-full', '-translate-y-3');
       container.classList.add('opacity-100', 'translate-y-0');
 
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        container.classList.remove('opacity-100', 'translate-y-0');
-        container.classList.add('opacity-0', '-translate-y-3');
-      }, durationMs);
+      startTimer(durationMs);
     };
   }
 

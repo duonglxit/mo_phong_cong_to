@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Mô Phỏng Đào Tạo Điện — Danh Mục Bài Thực Hành</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,13 +13,14 @@
   <script src="./shared/js/theme.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-sky-600 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Bỏ qua tới nội dung chính</a>
 
   <!-- ==================== HEADER ==================== -->
   <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-6 h-6 text-white" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
           </svg>
         </div>
@@ -33,20 +35,20 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="btnThemeToggle" data-theme-toggle onclick="window.SimTheme.toggle()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5" title="Chuyển sang giao diện Sáng">
-          <svg data-theme-icon="sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnThemeToggle" data-theme-toggle onclick="window.SimTheme.toggle()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-colors duration-150 flex items-center gap-1.5" title="Chuyển sang giao diện Sáng">
+          <svg data-theme-icon="sun" aria-hidden="true" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4" />
             <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
           </svg>
-          <svg data-theme-icon="moon" class="w-4 h-4 text-sky-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg data-theme-icon="moon" aria-hidden="true" class="w-4 h-4 text-sky-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
           </svg>
           <span data-theme-label>Sáng</span>
         </button>
-        <a href="./docs/DE_XUAT_DANH_MUC_BAI_MO_PHONG.pdf" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-all">
+        <a href="./docs/DE_XUAT_DANH_MUC_BAI_MO_PHONG.pdf" target="_blank" rel="noopener" aria-label="Đề xuất danh mục (PDF, mở tab mới)" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-colors duration-150">
           Đề xuất danh mục (PDF)
         </a>
-        <a href="https://github.com/duonglxit/mo_phong_cong_to" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all">
+        <a href="https://github.com/duonglxit/mo_phong_cong_to" target="_blank" rel="noopener" aria-label="Mã nguồn GitHub (mở tab mới)" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors duration-150">
           GitHub
         </a>
       </div>
@@ -54,7 +56,7 @@
   </header>
 
   <!-- ==================== MAIN ==================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+  <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
 
     <!-- Featured Live Modules -->
     <section>
@@ -66,7 +68,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <a href="./modules/meter-1p/index.html" class="group flex flex-col justify-between gap-4 bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-5 shadow-xl transition-all">
+        <a href="./modules/meter-1p/index.html" class="group flex flex-col justify-between gap-4 bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-5 shadow-xl transition-[border-color,transform] duration-150">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
@@ -88,14 +90,14 @@
           </div>
 
           <div>
-            <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 group-hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all">
+            <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 group-hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-colors duration-150">
               Vào thực hành
               <span aria-hidden="true">→</span>
             </span>
           </div>
         </a>
 
-        <a href="./modules/phasor-trainer/index.html" class="group flex flex-col justify-between gap-4 bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-sky-500/40 hover:border-sky-400 rounded-2xl p-5 shadow-xl transition-all">
+        <a href="./modules/phasor-trainer/index.html" class="group flex flex-col justify-between gap-4 bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-sky-500/40 hover:border-sky-400 rounded-2xl p-5 shadow-xl transition-[border-color,transform] duration-150">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
@@ -117,7 +119,7 @@
           </div>
 
           <div>
-            <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 group-hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition-all">
+            <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 group-hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition-colors duration-150">
               Vào luyện tập
               <span aria-hidden="true">→</span>
             </span>
@@ -143,19 +145,19 @@
       <div>
         <h3 class="text-xs font-bold text-slate-300 mb-2.5">Nhóm A — Kỹ thuật Đo đếm</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 03</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Trung bình (GĐ2)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Dự kiến: GĐ2 (Trung bình)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Đấu nối công tơ 3 pha trực tiếp</div>
             <p class="text-xs text-slate-400 leading-relaxed">Phân biệt màu pha A-B-C (Vàng - Xanh lá - Đỏ) và Trung tính N (Xanh dương), kiểm tra thứ tự pha.</p>
           </div>
 
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 04</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Trung bình (GĐ2)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Dự kiến: GĐ2 (Trung bình)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Công tơ 3 pha gián tiếp qua TI</div>
             <p class="text-xs text-slate-400 leading-relaxed">Đấu cực tính P1-P2 / S1-S2 qua Test Block, nối đất thứ cấp và cảnh báo hở mạch TI.</p>
@@ -167,28 +169,28 @@
       <div>
         <h3 class="text-xs font-bold text-slate-300 mb-2.5">Nhóm B — Quản lý Vận hành Lưới điện</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-sky-300">Bài 09</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Cao có điều kiện (GĐ1)*</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Dự kiến: GĐ1 (Cao có ĐK)*</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Đứt dây trung tính tổng (lệch pha)</div>
             <p class="text-xs text-slate-400 leading-relaxed">Mô phỏng điện áp hộ tải nhẹ vọt lên 300V-360V (tiệm cận 380V) khi tải 3 pha không đều.</p>
           </div>
 
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 07</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Trung bình (GĐ2)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Dự kiến: GĐ2 (Trung bình)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Thao tác TBA / tủ RMU theo PTT</div>
             <p class="text-xs text-slate-400 leading-relaxed">Thực hiện đúng trình tự cắt máy cắt/LBS trước khi cắt DCL trên sơ đồ một sợi 22kV.</p>
           </div>
 
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 08</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Mở rộng (GĐ3)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Dự kiến: GĐ3 (Mở rộng)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">5 biện pháp kỹ thuật an toàn</div>
             <p class="text-xs text-slate-400 leading-relaxed">Thực hành thứ tự cắt điện, treo biển báo, thử hết điện, đặt tiếp địa di động và rào chắn.</p>
@@ -200,28 +202,28 @@
       <div>
         <h3 class="text-xs font-bold text-slate-300 mb-2.5">Nhóm C & D — Mạch Nhị thứ & An toàn điện</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 12</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Trung bình (GĐ2)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Dự kiến: GĐ2 (Trung bình)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Aptomat chống giật RCBO & PE</div>
             <p class="text-xs text-slate-400 leading-relaxed">So sánh chạm vỏ thiết bị khi có tiếp địa PE + RCBO và khi không có tiếp địa.</p>
           </div>
 
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 10</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Mở rộng (GĐ3)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Dự kiến: GĐ3 (Mở rộng)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Mạch điều khiển động cơ & Contactor</div>
             <p class="text-xs text-slate-400 leading-relaxed">Khởi động trực tiếp (DOL), đảo chiều liên động chéo và khởi động Sao - Tam giác.</p>
           </div>
 
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
+          <div data-status="planned" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 11</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Mở rộng (GĐ3)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Dự kiến: GĐ3 (Mở rộng)</span>
             </div>
             <div class="text-sm font-bold text-slate-100">Mạch chuyển nguồn tự động ATS</div>
             <p class="text-xs text-slate-400 leading-relaxed">Chuyển đổi Lưới - Máy phát có trễ thời gian và khóa liên động tránh hòa ngược.</p>

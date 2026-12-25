@@ -63,6 +63,10 @@
   function applyTheme(theme, persist) {
     const next = theme === LIGHT ? LIGHT : DARK;
     document.documentElement.setAttribute('data-theme', next);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', next === LIGHT ? '#f1f5f9' : '#0f172a');
+    }
     if (persist) safeWrite(next);
     updateButtons(next);
 
