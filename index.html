@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./shared/css/base.css" />
+  <script src="./shared/js/theme.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -32,6 +33,16 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btnThemeToggle" data-theme-toggle onclick="window.SimTheme.toggle()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5" title="Chuyển sang giao diện Sáng">
+          <svg data-theme-icon="sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <svg data-theme-icon="moon" class="w-4 h-4 text-sky-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <span data-theme-label>Sáng</span>
+        </button>
         <a href="./docs/DE_XUAT_DANH_MUC_BAI_MO_PHONG.pdf" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-all">
           Đề xuất danh mục (PDF)
         </a>

@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../shared/css/base.css" />
+  <script src="../../shared/js/theme.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -47,6 +48,17 @@
             Kiểm tra nhanh
           </button>
         </div>
+
+        <button id="btnThemeToggle" data-theme-toggle onclick="window.SimTheme.toggle()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5" title="Chuyển sang giao diện Sáng">
+          <svg data-theme-icon="sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <svg data-theme-icon="moon" class="w-4 h-4 text-sky-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <span data-theme-label>Sáng</span>
+        </button>
 
         <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-emerald-400 hover:bg-slate-700 transition-all flex items-center gap-1.5" title="Bật/tắt âm thanh mô phỏng">
           <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -123,8 +135,8 @@
           <svg id="simSvg" viewBox="0 0 600 540" class="w-full h-auto max-h-[560px] select-none touch-manipulation">
             <defs>
               <radialGradient id="bgRadial" cx="50%" cy="50%" r="55%">
-                <stop offset="0%" stop-color="#132036" stop-opacity="0.95" />
-                <stop offset="100%" stop-color="#0b1220" stop-opacity="1" />
+                <stop id="bgRadialStop0" offset="0%" stop-color="#132036" stop-opacity="0.95" />
+                <stop id="bgRadialStop1" offset="100%" stop-color="#0b1220" stop-opacity="1" />
               </radialGradient>
               <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
                 <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -150,7 +162,7 @@
             <g id="vectorsLayer"></g>
 
             <!-- Center pivot -->
-            <circle cx="300" cy="272" r="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2" />
+            <circle id="svgCenterPivot" cx="300" cy="272" r="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2" />
 
             <!-- Missing phase pills bar -->
             <g id="missingBarLayer"></g>
@@ -160,10 +172,10 @@
               Gốc chuẩn: Áp nguồn pha A = 0° (đỉnh 12 giờ)
             </text>
             <g transform="translate(505, 58)">
-              <path d="M 38 -8 A 32 32 0 0 0 -10 -24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85" />
-              <polygon points="-10,-24 -2,-28 -3,-17" fill="#38bdf8" opacity="0.85" />
-              <text x="16" y="-26" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">+ω (CCW)</text>
-              <text x="16" y="-12" fill="#94a3b8" font-size="9.5" text-anchor="middle">I trễ quay thuận KĐH</text>
+              <path id="svgOmegaArc" d="M 38 -8 A 32 32 0 0 0 -10 -24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+              <polygon id="svgOmegaHead" points="-10,-24 -2,-28 -3,-17" fill="#38bdf8" opacity="0.85" />
+              <text id="svgOmegaText" x="16" y="-26" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">+ω (CCW)</text>
+              <text id="svgOmegaSub" x="16" y="-12" fill="#94a3b8" font-size="9.5" text-anchor="middle">I trễ quay thuận KĐH</text>
             </g>
           </svg>
         </div>
@@ -444,10 +456,68 @@
 
     // Quy ước màu TCVN/EVN: A = Vàng, B = Xanh lá (khác xanh dương của N), C = Đỏ
     const PHASE_META = {
-      A: { label: 'Pha A', color: '#facc15', softBg: 'rgba(250, 204, 21, 0.14)', textClass: 'text-yellow-300', dotClass: 'bg-yellow-400' },
-      B: { label: 'Pha B', color: '#22c55e', softBg: 'rgba(34, 197, 94, 0.14)', textClass: 'text-green-400', dotClass: 'bg-green-500' },
-      C: { label: 'Pha C', color: '#ef4444', softBg: 'rgba(239, 68, 68, 0.14)', textClass: 'text-red-400', dotClass: 'bg-red-500' }
+      A: { label: 'Pha A', color: '#facc15', lightColor: '#ca8a04', softBg: 'rgba(250, 204, 21, 0.14)', textClass: 'text-yellow-300', dotClass: 'bg-yellow-400' },
+      B: { label: 'Pha B', color: '#22c55e', lightColor: '#16a34a', softBg: 'rgba(34, 197, 94, 0.14)', textClass: 'text-green-400', dotClass: 'bg-green-500' },
+      C: { label: 'Pha C', color: '#ef4444', lightColor: '#dc2626', softBg: 'rgba(239, 68, 68, 0.14)', textClass: 'text-red-400', dotClass: 'bg-red-500' }
     };
+
+    function isLightTheme() {
+      return window.SimTheme ? window.SimTheme.isLight() : false;
+    }
+
+    function phaseStroke(ph) {
+      const m = PHASE_META[ph];
+      return isLightTheme() ? m.lightColor : m.color;
+    }
+
+    function getSvgPalette() {
+      if (isLightTheme()) {
+        return {
+          bg0: '#ffffff',
+          bg1: '#e2e8f0',
+          ring: '#cbd5e1',
+          ringInner: '#e2e8f0',
+          spokeMajor: '#94a3b8',
+          spokeMinor: '#cbd5e1',
+          degMajor: '#1e293b',
+          degMinor: '#64748b',
+          metaText: '#475569',
+          omega: '#0284c7',
+          omegaText: '#0369a1',
+          halo: '#f8fafc',
+          pillBg: '#ffffff',
+          pivotFill: '#334155',
+          pivotStroke: '#f8fafc',
+          revArc: '#e11d48',
+          revText: '#be123c',
+          missBg: 'rgba(254, 226, 226, 0.95)',
+          missText: '#991b1b',
+          clueRing: '#0284c7'
+        };
+      }
+      return {
+        bg0: '#132036',
+        bg1: '#0b1220',
+        ring: '#334155',
+        ringInner: '#1e293b',
+        spokeMajor: '#475569',
+        spokeMinor: '#1e293b',
+        degMajor: '#cbd5e1',
+        degMinor: '#64748b',
+        metaText: '#94a3b8',
+        omega: '#38bdf8',
+        omegaText: '#7dd3fc',
+        halo: '#0b1220',
+        pillBg: '#0f172a',
+        pivotFill: '#e2e8f0',
+        pivotStroke: '#0f172a',
+        revArc: '#fb7185',
+        revText: '#fda4af',
+        missBg: 'rgba(127, 29, 29, 0.85)',
+        missText: '#fecaca',
+        clueRing: '#38bdf8'
+      };
+    }
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const CX = 300;
@@ -718,16 +788,37 @@
       return r.toLocaleString('vi-VN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     }
 
-    // ---------- Vẽ lưới tọa độ cực tĩnh (gọi 1 lần) ----------
+    // ---------- Vẽ lưới tọa độ cực tĩnh (gọi lại khi đổi theme) ----------
     function buildPolarGrid() {
+      const pal = getSvgPalette();
+      const s0 = document.getElementById('bgRadialStop0');
+      const s1 = document.getElementById('bgRadialStop1');
+      if (s0) s0.setAttribute('stop-color', pal.bg0);
+      if (s1) s1.setAttribute('stop-color', pal.bg1);
+      const pivot = document.getElementById('svgCenterPivot');
+      if (pivot) {
+        pivot.setAttribute('fill', pal.pivotFill);
+        pivot.setAttribute('stroke', pal.pivotStroke);
+      }
+      const refLbl = document.getElementById('svgRefLabel');
+      if (refLbl) refLbl.setAttribute('fill', pal.metaText);
+      const oa = document.getElementById('svgOmegaArc');
+      const oh = document.getElementById('svgOmegaHead');
+      const ot = document.getElementById('svgOmegaText');
+      const os = document.getElementById('svgOmegaSub');
+      if (oa) oa.setAttribute('stroke', pal.omega);
+      if (oh) oh.setAttribute('fill', pal.omega);
+      if (ot) ot.setAttribute('fill', pal.omegaText);
+      if (os) os.setAttribute('fill', pal.metaText);
+
       const g = document.getElementById('gridLayer');
       g.innerHTML = '';
 
       // Đường tròn biên độ
       const rings = [
-        { r: R_U, dash: '', stroke: '#334155', w: 1.5, label: 'U = 220V', lx: CX + 6, ly: CY - R_U - 6 },
-        { r: R_I, dash: '5 5', stroke: '#334155', w: 1.2, label: 'I = 5A', lx: CX + 6, ly: CY - R_I - 5 },
-        { r: R_I * 0.5, dash: '3 6', stroke: '#1e293b', w: 1, label: '' }
+        { r: R_U, dash: '', stroke: pal.ring, w: 1.5, label: 'U = 220V', lx: CX + 6, ly: CY - R_U - 6 },
+        { r: R_I, dash: '5 5', stroke: pal.ring, w: 1.2, label: 'I = 5A', lx: CX + 6, ly: CY - R_I - 5 },
+        { r: R_I * 0.5, dash: '3 6', stroke: pal.ringInner, w: 1, label: '' }
       ];
       rings.forEach(ring => {
         const c = svgEl('circle', {
@@ -747,7 +838,7 @@
 
         g.appendChild(svgEl('line', {
           x1: CX, y1: CY, x2: end.x, y2: end.y,
-          stroke: isMajor ? '#475569' : '#1e293b',
+          stroke: isMajor ? pal.spokeMajor : pal.spokeMinor,
           'stroke-width': isMajor ? 1.3 : 0.9,
           'stroke-dasharray': isMajor ? '' : '3 5'
         }));
@@ -756,7 +847,7 @@
         const lbl = svgEl('text', {
           x: lp.x, y: lp.y + 4,
           'text-anchor': 'middle',
-          fill: isMajor ? '#cbd5e1' : '#64748b',
+          fill: isMajor ? pal.degMajor : pal.degMinor,
           'font-size': isMajor ? 12 : 10,
           'font-weight': isMajor ? 700 : 500,
           'font-family': 'JetBrains Mono, monospace'
@@ -768,16 +859,17 @@
       // Nhãn vòng biên độ đặt ở góc trên-trái để không bao giờ va chạm mũi tên
       g.appendChild(svgEl('text', {
         x: 14, y: 42,
-        fill: '#64748b', 'font-size': 10, 'font-weight': 600
+        fill: pal.degMinor, 'font-size': 10, 'font-weight': 600
       })).textContent = 'Vòng liền ngoài: U = 220V';
       g.appendChild(svgEl('text', {
         x: 14, y: 56,
-        fill: '#64748b', 'font-size': 10, 'font-weight': 600
+        fill: pal.degMinor, 'font-size': 10, 'font-weight': 600
       })).textContent = 'Vòng đứt giữa: I = 5A';
     }
 
     // ---------- Vẽ cung góc lệch pha φ_k ----------
     function drawAngleArc(parent, uDegMath, iDegMath, radius, color, labelText, isReverse) {
+      const pal = getSvgPalette();
       const diff = P.normDeg180(uDegMath - iDegMath); // >0 => I trễ (CW), <0 => I sớm (CCW)
       if (Math.abs(diff) < 1.5) return;
 
@@ -791,9 +883,9 @@
       const path = svgEl('path', {
         d,
         fill: 'none',
-        stroke: isReverse ? '#fb7185' : color,
+        stroke: isReverse ? pal.revArc : color,
         'stroke-width': isReverse ? 2.4 : 1.8,
-        opacity: isReverse ? 0.9 : 0.72
+        opacity: isReverse ? 0.92 : 0.78
       });
       if (isReverse) path.setAttribute('stroke-dasharray', '4 3');
       parent.appendChild(path);
@@ -804,14 +896,14 @@
       const bg = svgEl('rect', {
         x: lp.x - 19, y: lp.y - 8,
         width: 38, height: 15, rx: 4,
-        fill: '#0f172a', 'fill-opacity': 0.9,
-        stroke: isReverse ? '#fb7185' : color,
-        'stroke-opacity': 0.65, 'stroke-width': 1
+        fill: pal.pillBg, 'fill-opacity': 0.92,
+        stroke: isReverse ? pal.revArc : color,
+        'stroke-opacity': 0.75, 'stroke-width': 1
       });
       const txt = svgEl('text', {
         x: lp.x, y: lp.y + 3,
         'text-anchor': 'middle',
-        fill: isReverse ? '#fda4af' : color,
+        fill: isReverse ? pal.revText : color,
         'font-size': 9.5, 'font-weight': 700,
         'font-family': 'JetBrains Mono, monospace'
       });
@@ -822,6 +914,7 @@
 
     // ---------- Vẽ một mũi tên vector (U: tam giác đặc, I: đầu chữ V/chevron nét đứt) ----------
     function drawVector(parent, degMath, r, color, kind, labelText, labelOffset = 0, isClue = false) {
+      const pal = getSvgPalette();
       const tip = polarToSvg(degMath, r);
       const rad = degMath * (Math.PI / 180);
       const ux = Math.cos(rad);
@@ -837,13 +930,13 @@
         if (isClue) {
           parent.appendChild(svgEl('line', {
             x1: CX, y1: CY, x2: shaftEnd.x, y2: shaftEnd.y,
-            stroke: '#38bdf8', 'stroke-width': 11, 'stroke-linecap': 'round', opacity: 0.3
+            stroke: pal.clueRing, 'stroke-width': 11, 'stroke-linecap': 'round', opacity: 0.3
           }));
         }
 
         parent.appendChild(svgEl('line', {
           x1: CX, y1: CY, x2: shaftEnd.x, y2: shaftEnd.y,
-          stroke: '#0f172a', 'stroke-width': 7.2, 'stroke-linecap': 'round', opacity: 0.8
+          stroke: pal.halo, 'stroke-width': 7.2, 'stroke-linecap': 'round', opacity: 0.85
         }));
         parent.appendChild(svgEl('line', {
           x1: CX, y1: CY, x2: shaftEnd.x, y2: shaftEnd.y,
@@ -853,7 +946,7 @@
         const p1 = `${tip.x.toFixed(1)},${tip.y.toFixed(1)}`;
         const p2 = `${(tip.x - ux * headLen + px * headW).toFixed(1)},${(tip.y - uy * headLen + py * headW).toFixed(1)}`;
         const p3 = `${(tip.x - ux * headLen - px * headW).toFixed(1)},${(tip.y - uy * headLen - py * headW).toFixed(1)}`;
-        parent.appendChild(svgEl('polygon', { points: `${p1} ${p2} ${p3}`, fill: color, stroke: '#0f172a', 'stroke-width': 1 }));
+        parent.appendChild(svgEl('polygon', { points: `${p1} ${p2} ${p3}`, fill: color, stroke: pal.halo, 'stroke-width': 1 }));
       } else {
         const headLen = 12;
         const headW = 7;
@@ -861,14 +954,14 @@
         if (isClue) {
           parent.appendChild(svgEl('line', {
             x1: CX, y1: CY, x2: tip.x, y2: tip.y,
-            stroke: '#fb7185', 'stroke-width': 10, 'stroke-linecap': 'round', opacity: 0.32
+            stroke: pal.revArc, 'stroke-width': 10, 'stroke-linecap': 'round', opacity: 0.32
           }));
         }
 
-        // Bóng nền tối để vẫn thấy rõ khi I trùng góc với U
+        // Bóng nền tương phản để vẫn thấy rõ khi I trùng góc với U
         parent.appendChild(svgEl('line', {
           x1: CX, y1: CY, x2: tip.x, y2: tip.y,
-          stroke: '#0b1220', 'stroke-width': 6.4, 'stroke-linecap': 'round', opacity: 0.9
+          stroke: pal.halo, 'stroke-width': 6.4, 'stroke-linecap': 'round', opacity: 0.92
         }));
         parent.appendChild(svgEl('line', {
           x1: CX, y1: CY, x2: tip.x, y2: tip.y,
@@ -881,7 +974,7 @@
         const right = { x: tip.x - ux * headLen - px * headW, y: tip.y - uy * headLen - py * headW };
         parent.appendChild(svgEl('polyline', {
           points: `${left.x.toFixed(1)},${left.y.toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${right.x.toFixed(1)},${right.y.toFixed(1)}`,
-          fill: 'none', stroke: '#0b1220', 'stroke-width': 5.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+          fill: 'none', stroke: pal.halo, 'stroke-width': 5.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
         }));
         parent.appendChild(svgEl('polyline', {
           points: `${left.x.toFixed(1)},${left.y.toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${right.x.toFixed(1)},${right.y.toFixed(1)}`,
@@ -897,8 +990,8 @@
       parent.appendChild(svgEl('rect', {
         x: lx - boxW / 2, y: ly - 10,
         width: boxW, height: 19, rx: 5,
-        fill: '#0f172a', 'fill-opacity': 0.92,
-        stroke: color, 'stroke-width': 1.2, 'stroke-opacity': 0.8
+        fill: pal.pillBg, 'fill-opacity': 0.94,
+        stroke: color, 'stroke-width': 1.2, 'stroke-opacity': 0.85
       }));
       const txt = svgEl('text', {
         x: lx, y: ly + 4,
@@ -975,6 +1068,7 @@
       });
 
       // Vẽ cung góc lệch pha (trong chế độ quiz chỉ vẽ khi bật hoặc đã trả lời)
+      const pal = getSvgPalette();
       const shouldDrawArcs = state.showArcs && (state.mode === 'explore' || state.quiz.answered);
       if (shouldDrawArcs) {
         const arcRadii = { A: 58, B: 68, C: 78 };
@@ -984,7 +1078,7 @@
             const isRev = Math.abs(d.phiDeg) > 105;
             const phiRounded = P.roundVal(d.phiDeg, 0);
             const lbl = `${phiRounded > 0 ? '+' : ''}${phiRounded}°`;
-            drawAngleArc(arcsLayer, d.uDegMath, d.iDegMath, arcRadii[ph], PHASE_META[ph].color, lbl, isRev);
+            drawAngleArc(arcsLayer, d.uDegMath, d.iDegMath, arcRadii[ph], phaseStroke(ph), lbl, isRev);
           }
         });
       }
@@ -993,7 +1087,7 @@
       if (state.mode === 'quiz' && state.quiz.answered && clueSet.size > 0) {
         clueLayer.appendChild(svgEl('circle', {
           cx: CX, cy: CY, r: R_U + 4,
-          fill: 'none', stroke: '#38bdf8', 'stroke-width': 2,
+          fill: 'none', stroke: pal.clueRing, 'stroke-width': 2,
           'stroke-dasharray': '8 6', opacity: 0.45
         }));
       }
@@ -1005,7 +1099,7 @@
         const d = res.phases[ph];
         if (d.uMag > 0.1) {
           const isClue = state.mode === 'quiz' && state.quiz.answered && clueSet.has(ph);
-          drawVector(vecLayer, d.uDegMath, R_U, PHASE_META[ph].color, 'U', `U${ph}`, offsets[`U_${ph}`], isClue);
+          drawVector(vecLayer, d.uDegMath, R_U, phaseStroke(ph), 'U', `U${ph}`, offsets[`U_${ph}`], isClue);
         }
       });
 
@@ -1013,7 +1107,7 @@
         const d = res.phases[ph];
         if (d.iMag > 0.1) {
           const isClue = state.mode === 'quiz' && state.quiz.answered && clueSet.has(ph);
-          drawVector(vecLayer, d.iDegMath, R_I, PHASE_META[ph].color, 'I', `I${ph}`, offsets[`I_${ph}`], isClue);
+          drawVector(vecLayer, d.iDegMath, R_I, phaseStroke(ph), 'I', `I${ph}`, offsets[`I_${ph}`], isClue);
         }
       });
 
@@ -1028,13 +1122,13 @@
           const y = 506;
           missingLayer.appendChild(svgEl('rect', {
             x, y, width: pillW, height: 24, rx: 12,
-            fill: 'rgba(127, 29, 29, 0.85)',
-            stroke: PHASE_META[tag.ph].color, 'stroke-width': 1.4
+            fill: pal.missBg,
+            stroke: phaseStroke(tag.ph), 'stroke-width': 1.4
           }));
           const t = svgEl('text', {
             x: x + pillW / 2, y: y + 16,
             'text-anchor': 'middle',
-            fill: '#fecaca', 'font-size': 11, 'font-weight': 700
+            fill: pal.missText, 'font-size': 11, 'font-weight': 700
           });
           t.textContent = tag.text;
           missingLayer.appendChild(t);
@@ -1635,6 +1729,13 @@
       } else if (e.key === 'Enter' && state.quiz.answered) {
         nextQuizQuestion();
       }
+    });
+
+    // Đồng bộ màu SVG khi đổi chế độ Sáng/Tối
+    window.addEventListener('sim-theme-change', () => {
+      if (!document.getElementById('gridLayer')) return;
+      buildPolarGrid();
+      renderAll();
     });
 
     // ---------- Khởi tạo ----------
