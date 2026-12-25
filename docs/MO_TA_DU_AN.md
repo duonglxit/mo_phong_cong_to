@@ -2,7 +2,7 @@
 
 **Địa chỉ dùng thử trực tuyến:** https://duonglxit.github.io/mo_phong_cong_to/  
 **Kho mã nguồn GitHub:** https://github.com/duonglxit/mo_phong_cong_to  
-**Module hiện tại:** Demo mô phỏng đấu nối công tơ 1 pha (`index.html`, chạy trực tiếp trên trình duyệt, không cần backend hay bước build)
+**Module hiện tại:** Trang chủ chọn bài (`index.html`) + Bài 01 công tơ 1 pha (`modules/meter-1p/index.html`, dùng chung `shared/`, không cần backend hay bước build)
 
 ## 1. Mục tiêu và phạm vi
 
@@ -76,19 +76,33 @@ Hàm `analyzeCircuit()` xây dựng đồ thị gồm 12 cực đấu nối cùn
 - **Phụ thuộc mạng:** trang hiện tải Tailwind CSS và Google Fonts từ CDN. Khi dùng ở phòng học không có internet, giao diện sẽ mất kiểu dáng.
 - **Mạch song song:** thuật toán `bfsPath` chỉ trả về 1 đường đi ngắn nhất nên khi người học đấu song song cả đường đúng lẫn đường tắt, hiệu ứng dòng chỉ sáng trên một nhánh.
 - **Lưu trữ trạng thái:** chưa lưu tiến độ thực hành hoặc cấu hình dây vào `localStorage`.
-- **Cấu trúc đơn file:** mã nguồn hiện gom toàn bộ trong một file `index.html`, tiện chia sẻ nhanh nhưng sẽ cần tách module khi thêm nhiều bài mô phỏng mới.
 
 ### Định hướng mở rộng tiếp theo
-- **Trang chủ chọn bài mô phỏng:** tách `index.html` thành cổng chọn bài, đưa bài công tơ 1 pha vào thư mục riêng để dễ quản lý khi tăng số lượng module.
-- **Bổ sung module mới:** công tơ 3 pha trực tiếp, công tơ 3 pha gián tiếp qua biến dòng (TI) / biến áp (TU), aptomat chống giật (RCBO) và các bài kiểm tra tình huống sự cố.
-- **Tái sử dụng lõi dùng chung:** tách phần vẽ dây SVG, bộ phân tích đồ thị BFS, âm thanh Web Audio và zoom/pan cảm ứng thành module dùng chung cho các bài mô phỏng sau.
+- **Bổ sung module mới:** phòng tập đọc biểu đồ Vector 3 pha, công tơ 3 pha trực tiếp, công tơ 3 pha gián tiếp qua biến dòng (TI) / biến áp (TU), đứt dây trung tính tổng, thao tác PTT/RMU và aptomat chống giật (RCBO).
+- **Mở rộng lõi tính toán:** bổ sung lõi số phức (Phasor / mạng nút) và máy trạng thái (FSM) trong `shared/js/solvers/` song song với `bfs.js` đã tách.
 - **Hỗ trợ đánh giá học viên:** bổ sung chế độ chấm điểm hoặc xuất kết quả bài thực hành.
+- **Tách phạm vi bảo mật:** các bài nghiệp vụ KTGSMBĐ (Bài 02 & Bài 06) triển khai trên kho riêng / hạ tầng nội bộ có xác thực tài khoản.
 
 ## 5. Cấu trúc thư mục hiện tại
 
 ```text
 mo_phong_cong_to/
-├── index.html       # Bản demo hiện tại: mô phỏng đấu nối công tơ 1 pha
-├── README.md        # Giới thiệu dự án và link dùng thử
-└── MO_TA_DU_AN.md   # Tài liệu mô tả chi tiết dự án (file này)
+├── index.html                            # Trang chủ chọn bài mô phỏng (Public)
+├── shared/                               # CSS và lõi JS dùng chung (classic script, chạy được offline file://)
+│   ├── css/base.css
+│   └── js/
+│       ├── audio-toast.js
+│       ├── svg-wiring.js
+│       ├── canvas-zoom-pan.js
+│       └── solvers/bfs.js
+├── modules/
+│   └── meter-1p/index.html               # Bài 01: Đấu nối công tơ điện tử 1 pha
+├── docs/                                 # Tài liệu và đề xuất danh mục bài mô phỏng
+│   ├── MO_TA_DU_AN.md                    # Tài liệu mô tả chi tiết dự án (file này)
+│   ├── DE_XUAT_CONG_NGHE.md              # Định hướng công nghệ mục tiêu (React + TS + PWA/SCORM)
+│   ├── DE_XUAT_DANH_MUC_BAI_MO_PHONG.md  # Đặc tả chi tiết 12 bài mô phỏng đề xuất
+│   └── DE_XUAT_DANH_MUC_BAI_MO_PHONG.pdf # Bản PDF A4 gửi chuyên viên đánh giá
+├── AGENTS.md                             # Quy ước phát triển dự án
+├── README.md                             # Giới thiệu dự án và link dùng thử
+└── .gitignore
 ```

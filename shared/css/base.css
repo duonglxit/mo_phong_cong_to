@@ -1,0 +1,163 @@
+/* Shared styles for all electrical training simulation modules */
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #0f172a;
+  color: #e2e8f0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-mono-lcd {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Animated electric current flow along SVG paths */
+@keyframes flowForward {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes flowReverse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 36; }
+}
+
+.current-flow-fwd {
+  stroke-dasharray: 8 10;
+  animation: flowForward 0.65s linear infinite;
+}
+.current-flow-rev {
+  stroke-dasharray: 8 10;
+  animation: flowReverse 0.65s linear infinite;
+}
+
+/* Power flow energy pulses */
+.power-flow-fwd {
+  stroke-dasharray: 12 10;
+  filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.85));
+  animation: flowForward 0.55s linear infinite;
+}
+.power-flow-rev {
+  stroke-dasharray: 12 10;
+  filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.85));
+  animation: flowReverse 0.55s linear infinite;
+}
+
+/* Short circuit pulsing wire & board shake */
+@keyframes shortPulse {
+  0%, 100% { stroke: #ef4444; filter: drop-shadow(0 0 8px #ef4444); }
+  50% { stroke: #fef08a; filter: drop-shadow(0 0 16px #f97316); }
+}
+.short-circuit-wire {
+  animation: shortPulse 0.16s ease-in-out infinite;
+}
+
+@keyframes boardShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
+}
+.shake-effect {
+  animation: boardShake 0.35s ease-in-out;
+}
+
+/* Guided terminal highlight pulse */
+@keyframes guidePulse {
+  0%, 100% { r: 15; opacity: 0.9; stroke-width: 3; }
+  50% { r: 22; opacity: 0.25; stroke-width: 1.5; }
+}
+.guide-ring {
+  animation: guidePulse 1.3s ease-in-out infinite;
+}
+
+/* Spinning fan when load is powered */
+@keyframes spinFan {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.fan-spinning {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: spinFan 0.55s linear infinite;
+}
+
+/* Spark flash */
+@keyframes sparkFlash {
+  0% { transform: scale(0.3); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.spark-anim {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: sparkFlash 0.45s ease-out forwards;
+}
+
+/* Interactive terminal hover */
+.terminal-group {
+  cursor: crosshair;
+  transition: transform 0.12s ease;
+}
+.terminal-group:hover .terminal-outer {
+  stroke: #38bdf8;
+  stroke-width: 3;
+}
+
+/* Wire hover & individual removal badge */
+.user-wire-hit {
+  cursor: pointer;
+}
+.user-wire-group:hover .wire-main {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75));
+}
+.wire-highlighted {
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.95)) !important;
+  stroke-width: 8.5 !important;
+}
+.wire-delete-badge {
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.wire-delete-badge:hover circle:nth-child(2) {
+  fill: #dc2626;
+  stroke: #ffffff;
+}
+
+/* Mobile-friendly Fullscreen Overlay Mode (works reliably on iOS Safari & Android) */
+.board-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 60 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  border-radius: 0 !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background-color: #0b1220 !important;
+}
+.board-fullscreen #simSvg {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+}
+.is-panning {
+  cursor: grabbing !important;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 9999px;
+}

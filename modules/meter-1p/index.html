@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Đào Tạo Điện: Đấu Nối Công Tơ 1 Pha</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/css/base.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all shrink-0" title="Quay lại danh mục bài mô phỏng">
+          ← Danh mục
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">
+            Mô Phỏng Đào Tạo Điện: Đấu Nối Công Tơ 1 Pha
+          </h1>
+          <p class="text-xs text-slate-400">
+            Chuẩn sơ đồ 1-3 vào, 2-4 ra (220V AC - 50Hz) • Có CB sau công tơ & Phân tích mạch đồ thị
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode & Utility Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Mode Switcher -->
+        <div class="bg-slate-800 p-1 rounded-xl flex items-center border border-slate-700">
+          <button id="btnModeGuided" onclick="setMode('guided')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow">
+            Hướng dẫn
+          </button>
+          <button id="btnModePractice" onclick="setMode('practice')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            Tự thực hành
+          </button>
+        </div>
+
+        <!-- X-Ray Internal Circuit Toggle -->
+        <button id="btnXray" onclick="toggleXray()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5" title="Xem cấu tạo cuộn dòng và cuộn áp bên trong công tơ">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span>Mạch trong (X-Ray)</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-emerald-400 hover:bg-slate-700 transition-all flex items-center gap-1.5" title="Bật/tắt âm thanh mô phỏng">
+          <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification (No alert() used) -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-all duration-300 opacity-0 -translate-y-3 w-[92vw] max-w-md flex justify-center">
+    <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md">
+      <span id="toastIcon">⚠️</span>
+      <span id="toastMsg">Thông báo</span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT/MAIN COLUMN: INTERACTIVE SIMULATION BOARD (8 cols on lg) -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+
+      <!-- Toolbar: Wire Selection & Quick Controls -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Wire Color Picker & Remove Tool -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-400 mr-0.5 hidden sm:inline">Chọn dây:</span>
+          <button id="btnWireRed" onclick="selectWireColor('red')" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-red-500 bg-red-500/15 text-red-300 transition-all shadow-sm">
+            <span class="w-3.5 h-3.5 rounded-full bg-red-500 ring-2 ring-red-300/50"></span>
+            Pha L (Đỏ)
+          </button>
+          <button id="btnWireBlue" onclick="selectWireColor('blue')" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-blue-500/60 transition-all">
+            <span class="w-3.5 h-3.5 rounded-full bg-blue-500 ring-2 ring-blue-300/40"></span>
+            Trung tính N (Xanh)
+          </button>
+          <button id="btnToolRemove" onclick="toggleRemoveTool()" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-rose-500/70 hover:text-rose-200 transition-all" title="Bật chế độ tháo từng sợi dây">
+            <span>✂️</span>
+            <span>Tháo dây</span>
+          </button>
+        </div>
+
+        <!-- Flow Visualization Mode Toggle (Current vs Power) -->
+        <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-700/80">
+          <button id="btnFlowCurrent" onclick="setFlowMode('current')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Hiển thị chiều dòng điện khép kín (đi pha L, về trung tính N)">
+            ⚡ Dòng điện (I)
+          </button>
+          <button id="btnFlowPower" onclick="setFlowMode('power')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent" title="Hiển thị hướng truyền năng lượng / dòng công suất từ Nguồn đến Tải">
+            🔋 Công suất (P)
+          </button>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnPowerToggle" onclick="toggleMCB1()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+            </svg>
+            <span id="btnPowerText">CB Tổng: OFF</span>
+          </button>
+          <button id="btnPowerToggle2" onclick="toggleMCB2()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-all active:scale-95">
+            <span id="btnPowerText2">CB Tải: OFF</span>
+          </button>
+          <button onclick="clearAllWires()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all" title="Tháo toàn bộ dây dẫn và đặt lại kWh">
+            Xóa tất cả
+          </button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SVG PANEL -->
+      <div id="boardContainer" class="relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+        <!-- Compact Fullscreen Toolbar (Only visible in Fullscreen mode) -->
+        <div id="fullscreenBar" class="hidden bg-slate-900/95 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 flex-wrap shrink-0 z-20">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="fsBtnRed" onclick="selectWireColor('red')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-red-500 bg-red-500/20 text-red-300 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Pha L
+            </button>
+            <button id="fsBtnBlue" onclick="selectWireColor('blue')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Trung tính N
+            </button>
+            <button id="fsBtnRemove" onclick="toggleRemoveTool()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 flex items-center gap-1">
+              ✂️ Tháo dây
+            </button>
+            <button id="fsBtnFlow" onclick="setFlowMode(state.flowMode === 'current' ? 'power' : 'current')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300">
+              ⚡ Dòng I
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="fsBtnCB1" onclick="toggleMCB1()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">
+              CB Tổng: OFF
+            </button>
+            <button id="fsBtnCB2" onclick="toggleMCB2()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 border border-slate-600">
+              CB Tải: OFF
+            </button>
+            <button onclick="toggleFullscreen()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 flex items-center gap-1">
+              ✕ Thoát
+            </button>
+          </div>
+        </div>
+
+        <!-- Helper hint badge -->
+        <div id="helperHintBadge" class="absolute top-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-2 bg-slate-950/75 border border-slate-700/80 px-3 py-1.5 rounded-xl text-[11px] text-slate-300 backdrop-blur">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          <span>Chạm 2 cực để nối dây • Bật ✂️ Tháo dây để gỡ từng dây • Phóng to để kéo trượt</span>
+        </div>
+
+        <!-- Live Voltage Badge -->
+        <div id="powerStatusBadge" class="absolute top-3 right-3 z-10 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border bg-slate-800/90 border-slate-700 text-slate-400 flex items-center gap-2">
+          <span id="powerDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+          <span id="powerBadgeText">ĐANG CẮT ĐIỆN (OFF)</span>
+        </div>
+
+        <!-- Floating Mobile Zoom & Fullscreen Controls -->
+        <div class="absolute bottom-3 right-3 z-20 flex items-center gap-1 bg-slate-950/90 border border-slate-700/90 p-1 rounded-xl shadow-xl backdrop-blur">
+          <button onclick="zoomBoard(-0.3)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base flex items-center justify-center transition-all" title="Thu nhỏ">
+            −
+          </button>
+          <button id="btnZoomReset" onclick="resetBoardView()" class="px-2 h-8 sm:h-9 rounded-lg bg-slate-800/70 hover:bg-slate-700 active:scale-95 text-slate-200 font-mono-lcd font-bold text-[11px] flex items-center justify-center transition-all min-w-[46px]" title="Đặt lại góc nhìn 100%">
+            100%
+          </button>
+          <button onclick="zoomBoard(0.3)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base flex items-center justify-center transition-all" title="Phóng to">
+            +
+          </button>
+          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
+          <button id="btnFullscreen" onclick="toggleFullscreen()" class="px-2.5 h-8 sm:h-9 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-xs flex items-center gap-1 transition-all" title="Chế độ Toàn màn hình cho điện thoại">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span class="hidden sm:inline" id="btnFullscreenText">Toàn màn hình</span>
+          </button>
+        </div>
+
+        <!-- SVG Simulation Canvas (1120x560 for 4 devices) -->
+        <svg id="simSvg" viewBox="0 0 1120 560" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Panel background grid pattern -->
+            <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="1" />
+            </pattern>
+
+            <!-- Metallic DIN rail gradient -->
+            <linearGradient id="dinRailGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" />
+              <stop offset="30%" stop-color="#e2e8f0" />
+              <stop offset="70%" stop-color="#64748b" />
+              <stop offset="100%" stop-color="#475569" />
+            </linearGradient>
+
+            <!-- Meter Body Gradient -->
+            <linearGradient id="meterBodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+
+            <!-- MCB Body Gradient -->
+            <linearGradient id="mcbBodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f1f5f9" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+
+            <!-- Bulb Glow Radial Gradient -->
+            <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+              <stop offset="45%" stop-color="#facc15" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Drop shadow filter -->
+            <filter id="deviceShadow" x="-10%" y="-10%" width="125%" height="125%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#020617" flood-opacity="0.55" />
+            </filter>
+            <filter id="wireShadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.5" />
+            </filter>
+          </defs>
+
+          <!-- Background Board -->
+          <rect width="1120" height="560" fill="#0b1220" />
+          <rect width="1120" height="560" fill="url(#gridPattern)" />
+
+          <!-- Mounting Backplate -->
+          <rect x="24" y="52" width="1072" height="486" rx="18" fill="#131c2e" stroke="#263449" stroke-width="2" />
+
+          <!-- Horizontal DIN Rail -->
+          <rect x="44" y="196" width="1032" height="32" rx="4" fill="url(#dinRailGrad)" opacity="0.85" />
+          <rect x="44" y="204" width="1032" height="16" fill="#334155" opacity="0.35" />
+
+          <!-- Incoming Grid Power Wires (Top of MCB1) -->
+          <g opacity="0.9">
+            <text x="122" y="74" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">NGUỒN LƯỚI 220V</text>
+            <path d="M 92 82 L 92 118" stroke="#ef4444" stroke-width="6" stroke-linecap="round" />
+            <text x="78" y="104" fill="#f87171" font-size="11" font-weight="700">L</text>
+            <path d="M 152 82 L 152 118" stroke="#3b82f6" stroke-width="6" stroke-linecap="round" />
+            <text x="164" y="104" fill="#60a5fa" font-size="11" font-weight="700">N</text>
+          </g>
+
+          <!-- ==================== DEVICE 1: APTOMAT TRƯỚC CÔNG TƠ (CB TỔNG 2P) ==================== -->
+          <g id="deviceMCB1" filter="url(#deviceShadow)">
+            <rect x="54" y="116" width="136" height="196" rx="10" fill="url(#mcbBodyGrad)" stroke="#64748b" stroke-width="2" />
+            <rect x="62" y="116" width="120" height="22" rx="4" fill="#334155" />
+            <circle cx="92" cy="127" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+            <circle cx="152" cy="127" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+
+            <text x="122" y="154" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">CB TỔNG (NGUỒN)</text>
+            <text x="122" y="168" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">2P C40 • Trước ĐĐ</text>
+
+            <!-- Interactive Toggle Switch Recess -->
+            <g id="mcb1SwitchInteractive" onclick="toggleMCB1()" style="cursor: pointer;">
+              <rect x="80" y="180" width="84" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2" />
+              <rect id="mcb1Indicator" x="96" y="188" width="52" height="14" rx="3" fill="#22c55e" />
+              <text id="mcb1IndicatorText" x="122" y="198" text-anchor="middle" fill="#052e16" font-size="9" font-weight="800">OFF</text>
+
+              <g id="mcb1LeverGroup" transform="translate(0, 22)">
+                <rect x="88" y="206" width="68" height="22" rx="5" fill="#0284c7" stroke="#0369a1" stroke-width="2" />
+                <line x1="98" y1="217" x2="146" y2="217" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Bottom Terminal Block -->
+            <rect x="62" y="276" width="120" height="36" rx="6" fill="#1e293b" />
+            <text x="92" y="290" text-anchor="middle" fill="#f87171" font-size="10" font-weight="800">L (Ra)</text>
+            <text x="152" y="290" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="800">N (Ra)</text>
+          </g>
+
+          <!-- ==================== DEVICE 2: CÔNG TƠ ĐIỆN 1 PHA ==================== -->
+          <g id="deviceMeter" filter="url(#deviceShadow)">
+            <rect x="246" y="96" width="268" height="236" rx="14" fill="url(#meterBodyGrad)" stroke="#64748b" stroke-width="2.5" />
+            <rect x="260" y="110" width="240" height="156" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+
+            <text x="272" y="128" fill="#0f172a" font-size="10.5" font-weight="800">CÔNG TƠ ĐIỆN TỬ 1 PHA</text>
+            <text x="488" y="128" text-anchor="end" fill="#475569" font-size="9.5" font-weight="700">220V 10(40)A</text>
+
+            <!-- LCD Screen -->
+            <rect x="274" y="138" width="212" height="58" rx="6" fill="#334155" stroke="#1e293b" stroke-width="2" />
+            <rect id="meterLcdBg" x="280" y="144" width="200" height="46" rx="4" fill="#475569" />
+            <text id="meterLcdMain" x="468" y="175" text-anchor="end" fill="#1e293b" class="font-mono-lcd" font-size="24" font-weight="700" opacity="0.25">0000.00</text>
+            <text id="meterLcdUnit" x="290" y="159" fill="#1e293b" font-size="9" font-weight="700" opacity="0.25">kWh</text>
+            <text id="meterLcdSub" x="290" y="182" fill="#1e293b" class="font-mono-lcd" font-size="10" font-weight="700" opacity="0.25">OFF</text>
+
+            <!-- Status LEDs: PWR, IMP, REV -->
+            <g transform="translate(284, 212)">
+              <circle id="ledPwr" cx="16" cy="0" r="5.5" fill="#475569" stroke="#334155" stroke-width="1.5" />
+              <text x="16" y="17" text-anchor="middle" fill="#334155" font-size="9" font-weight="700">NGUỒN</text>
+
+              <circle id="ledImp" cx="96" cy="0" r="5.5" fill="#475569" stroke="#334155" stroke-width="1.5" />
+              <text x="96" y="17" text-anchor="middle" fill="#334155" font-size="9" font-weight="700">XUNG (IMP)</text>
+
+              <circle id="ledRev" cx="176" cy="0" r="5.5" fill="#475569" stroke="#334155" stroke-width="1.5" />
+              <text x="176" y="17" text-anchor="middle" fill="#334155" font-size="9" font-weight="700">NGƯỢC (REV)</text>
+            </g>
+
+            <text x="380" y="256" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">
+              Sơ đồ: [1: L vào] • [2: L ra] • [3: N vào] • [4: N ra]
+            </text>
+
+            <!-- X-RAY INTERNAL CIRCUIT OVERLAY -->
+            <g id="meterXrayLayer" opacity="0" style="transition: opacity 0.25s ease; pointer-events: none;">
+              <rect x="260" y="110" width="240" height="156" rx="10" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="380" y="128" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">MẠCH BÊN TRONG CÔNG TƠ (X-RAY)</text>
+
+              <!-- Internal Path M1 to M2 (Current Coil) -->
+              <path id="xrayPathCurrent" d="M 290 302 L 290 205 L 312 205 Q 320 192 328 205 Q 336 192 344 205 L 350 205 L 350 302" fill="none" stroke="#f87171" stroke-width="4" stroke-linejoin="round" />
+              <path id="xrayFlowCurrent" d="M 290 302 L 290 205 L 312 205 Q 320 192 328 205 Q 336 192 344 205 L 350 205 L 350 302" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round" opacity="0" />
+              <text x="320" y="186" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">Cuộn dòng (I)</text>
+
+              <!-- Internal Path M3 to M4 (Neutral Bus) -->
+              <path id="xrayPathNeutral" d="M 410 302 L 410 225 L 470 225 L 470 302" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linejoin="round" />
+              <path id="xrayFlowNeutral" d="M 410 302 L 410 225 L 470 225 L 470 302" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity="0" />
+              <text x="440" y="216" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700">Cầu trung tính</text>
+
+              <!-- Voltage Coil between M1 and M3 -->
+              <path d="M 290 205 L 290 154 L 330 154" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2" />
+              <rect x="330" y="142" width="60" height="24" rx="4" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+              <text x="360" y="157" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">Cuộn áp (U)</text>
+              <path d="M 390 154 L 410 154 L 410 225" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2" />
+            </g>
+
+            <!-- Meter Terminal Block (1 - 2 - 3 - 4) -->
+            <rect x="260" y="272" width="240" height="52" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+            <line x1="320" y1="274" x2="320" y2="322" stroke="#334155" stroke-width="1.5" />
+            <line x1="380" y1="274" x2="380" y2="322" stroke="#475569" stroke-width="2.5" />
+            <line x1="440" y1="274" x2="440" y2="322" stroke="#334155" stroke-width="1.5" />
+
+            <text x="290" y="287" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">1</text>
+            <text x="350" y="287" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">2</text>
+            <text x="410" y="287" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">3</text>
+            <text x="470" y="287" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">4</text>
+          </g>
+
+          <!-- ==================== DEVICE 3: APTOMAT SAU CÔNG TƠ (CB TẢI 2P) ==================== -->
+          <g id="deviceMCB2" filter="url(#deviceShadow)">
+            <rect x="580" y="108" width="144" height="208" rx="10" fill="url(#mcbBodyGrad)" stroke="#64748b" stroke-width="2" />
+
+            <!-- Top Input Terminal Block -->
+            <rect x="588" y="108" width="128" height="40" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.55" />
+            <text x="620" y="144" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="800">↓ L Vào</text>
+            <text x="684" y="144" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="800">↓ N Vào</text>
+
+            <text x="652" y="162" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">CB SAU CÔNG TƠ</text>
+            <text x="652" y="174" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="600">2P C32 • Bảo vệ Tải</text>
+
+            <!-- Interactive Toggle Switch Recess -->
+            <g id="mcb2SwitchInteractive" onclick="toggleMCB2()" style="cursor: pointer;">
+              <rect x="610" y="182" width="84" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2" />
+              <rect id="mcb2Indicator" x="626" y="190" width="52" height="14" rx="3" fill="#22c55e" />
+              <text id="mcb2IndicatorText" x="652" y="200" text-anchor="middle" fill="#052e16" font-size="9" font-weight="800">OFF</text>
+
+              <g id="mcb2LeverGroup" transform="translate(0, 22)">
+                <rect x="618" y="208" width="68" height="22" rx="5" fill="#0f766e" stroke="#115e59" stroke-width="2" />
+                <line x1="628" y1="219" x2="676" y2="219" stroke="#99f6e4" stroke-width="2" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- X-Ray Internal Conductive Paths for CB2 -->
+            <g id="cb2XrayLayer" opacity="0" style="transition: opacity 0.25s ease; pointer-events: none;">
+              <path d="M 620 126 L 620 304" fill="none" stroke="#f87171" stroke-width="3.5" stroke-dasharray="4 3" opacity="0.6" />
+              <path id="xrayFlowCB2L" d="M 620 126 L 620 304" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round" opacity="0" />
+              <path d="M 684 126 L 684 304" fill="none" stroke="#60a5fa" stroke-width="3.5" stroke-dasharray="4 3" opacity="0.6" />
+              <path id="xrayFlowCB2N" d="M 684 126 L 684 304" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" opacity="0" />
+            </g>
+
+            <!-- Bottom Output Terminal Block -->
+            <rect x="588" y="276" width="128" height="40" rx="6" fill="#1e293b" />
+            <text x="620" y="290" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="800">L Ra ↓</text>
+            <text x="684" y="290" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="800">N Ra ↓</text>
+          </g>
+
+          <!-- ==================== DEVICE 4: TẢI TIÊU THỤ (ĐÈN + QUẠT 220V) ==================== -->
+          <g id="deviceLoad" filter="url(#deviceShadow)">
+            <rect x="812" y="110" width="232" height="214" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+            <text x="928" y="132" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">TẢI TIÊU THỤ (1kW)</text>
+            <text x="928" y="146" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">Đèn chiếu sáng & Quạt</text>
+
+            <!-- Light Bulb -->
+            <g transform="translate(882, 204)">
+              <circle id="bulbGlowCircle" cx="0" cy="-6" r="52" fill="url(#bulbGlow)" opacity="0" style="transition: opacity 0.25s ease;" />
+              <path id="bulbGlass" d="M -18 -8 A 20 20 0 1 1 18 -8 C 18 4 10 8 10 16 L -10 16 C -10 8 -18 4 -18 -8 Z" fill="#475569" stroke="#94a3b8" stroke-width="2" style="transition: fill 0.25s ease;" />
+              <path id="bulbFilament" d="M -6 14 L -6 0 L -2 -6 L 2 0 L 6 -6 L 6 14" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="-10" y="16" width="20" height="10" rx="2" fill="#94a3b8" />
+              <line x1="-10" y1="20" x2="10" y2="20" stroke="#475569" stroke-width="1.5" />
+            </g>
+
+            <!-- Small Motor Fan -->
+            <g transform="translate(972, 206)">
+              <circle cx="0" cy="0" r="28" fill="#0f172a" stroke="#475569" stroke-width="2" />
+              <g id="fanBlades">
+                <path d="M 0 0 C -6 -10 -12 -22 0 -22 C 12 -22 6 -10 0 0 Z" fill="#38bdf8" opacity="0.85" />
+                <path d="M 0 0 C 10 -6 22 -12 22 0 C 22 12 10 6 0 0 Z" fill="#38bdf8" opacity="0.85" />
+                <path d="M 0 0 C 6 10 12 22 0 22 C -12 22 -6 10 0 0 Z" fill="#38bdf8" opacity="0.85" />
+                <path d="M 0 0 C -10 6 -22 12 -22 0 C -22 -12 -10 -6 0 0 Z" fill="#38bdf8" opacity="0.85" />
+                <circle cx="0" cy="0" r="5" fill="#e2e8f0" />
+              </g>
+            </g>
+
+            <!-- Load Terminal Block -->
+            <rect x="844" y="274" width="168" height="44" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+            <text x="890" y="288" text-anchor="middle" fill="#f87171" font-size="10" font-weight="800">L (Tải)</text>
+            <text x="966" y="288" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="800">N (Tải)</text>
+          </g>
+
+          <!-- ==================== LAYER: WIRES & CURRENT/POWER FLOW ==================== -->
+          <g id="wiresLayer"></g>
+
+          <!-- Temporary Preview Wire while connecting -->
+          <path id="previewWire" d="" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" opacity="0" style="pointer-events: none;" />
+
+          <!-- ==================== LAYER: INTERACTIVE TERMINALS ==================== -->
+          <g id="terminalsLayer"></g>
+
+          <!-- ==================== LAYER: SHORT CIRCUIT SPARKS ==================== -->
+          <g id="sparksLayer" style="pointer-events: none;"></g>
+
+          <!-- ==================== LAYER: POWER FLOW DIRECTION ARROWS ==================== -->
+          <g id="powerFlowBannerLayer" style="pointer-events: none;"></g>
+
+          <!-- ==================== LEGEND BAR AT BOTTOM OF PANEL ==================== -->
+          <g transform="translate(44, 502)">
+            <rect x="0" y="0" width="1032" height="28" rx="8" fill="#0f172a" fill-opacity="0.85" stroke="#1e293b" stroke-width="1" />
+            <text id="svgFlowLegendText" x="516" y="18" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="600">
+              ⚡ Chế độ Dòng điện (I): Dòng chạy mạch kín — Đi trên dây Pha L (vàng) → Tải → Về trên dây Trung tính N (xanh lam)
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- CONNECTED WIRES LIST (Easy 1-tap individual wire removal on Mobile & Desktop) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Dây đang đấu (<span id="wiredListCount">0</span>)</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">• Bấm dấu ✕ trên từng dây hoặc bật nút ✂️ Tháo dây để gỡ riêng từng sợi</span>
+          </div>
+          <button onclick="undoLastWire()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all" title="Tháo dây vừa nối gần nhất">
+            ↩ Gỡ dây gần nhất
+          </button>
+        </div>
+        <div id="wiredListContainer" class="flex flex-wrap gap-1.5">
+          <span class="text-xs text-slate-500 italic">Chưa có dây nào được đấu nối.</span>
+        </div>
+      </div>
+
+      <!-- QUICK SCENARIO PRESETS (For Demo & Teaching) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Tình huống đấu nối mẫu (Bấm để xem nhanh)</span>
+          <span class="text-[11px] text-slate-500 hidden sm:inline">Hỗ trợ giảng viên minh họa lỗi sai & bảo vệ chọn lọc</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="loadPreset('correct')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all">
+            ✅ Đấu đúng chuẩn
+          </button>
+          <button onclick="loadPreset('short_upstream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 transition-all">
+            💥 Ngắn mạch tại công tơ (Nhảy CB Tổng)
+          </button>
+          <button onclick="loadPreset('short_downstream')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-all">
+            ⚡ Ngắn mạch phía Tải (Nhảy CB sau công tơ)
+          </button>
+          <button onclick="loadPreset('reverse')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all">
+            🔄 Ngược cực 1-2
+          </button>
+          <button onclick="loadPreset('swap_ln')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 transition-all">
+            ⚠️ Đảo pha L / N
+          </button>
+          <button onclick="loadPreset('no_neutral')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-all">
+            🔌 Mất trung tính công tơ
+          </button>
+          <button onclick="loadPreset('bypass')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-all">
+            🚫 Đấu tắt qua công tơ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: DIAGNOSTICS, METRICS & STEP-BY-STEP GUIDE (4 cols on lg) -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+
+      <!-- 1. REALTIME DIAGNOSTIC CARD -->
+      <div id="diagCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Phân tích mạch & Chẩn đoán</h2>
+          <span id="diagStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            Chờ đóng điện
+          </span>
+        </div>
+
+        <div id="diagContent" class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
+          <div id="diagTitle" class="text-sm font-bold text-white mb-1">Hệ thống đang ngắt điện</div>
+          <p id="diagDesc" class="text-xs text-slate-300 leading-relaxed">
+            Hãy nối dây từ CB Tổng qua Công tơ 1 pha, qua CB sau công tơ đến Tải tiêu thụ, sau đó đóng lần lượt CB Tổng → CB Tải để quan sát.
+          </p>
+        </div>
+
+        <!-- Live Telemetry Readings -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-slate-400">ĐIỆN ÁP (U)</div>
+            <div id="metricU" class="text-sm font-bold font-mono-lcd text-slate-300 mt-0.5">0 V</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-slate-400">DÒNG ĐIỆN (I)</div>
+            <div id="metricI" class="text-sm font-bold font-mono-lcd text-slate-300 mt-0.5">0.0 A</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-semibold text-slate-400">CÔNG SUẤT (P)</div>
+            <div id="metricP" class="text-sm font-bold font-mono-lcd text-slate-300 mt-0.5">0.0 kW</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. STEP-BY-STEP GUIDE PANEL (Visible in Guided Mode) -->
+      <div id="guidedPanel" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-sky-400 uppercase tracking-wider">Quy trình lắp đặt chuẩn</h2>
+          <span id="guideProgressText" class="text-xs font-bold text-slate-400">0/7 bước</span>
+        </div>
+
+        <div id="guideStepsList" class="flex flex-col gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="mt-auto pt-2 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">Mẹo đào tạo:</strong> Bật nút <span class="text-sky-400 font-semibold">Mạch trong (X-Ray)</span> để học viên thấy rõ cực 1–2 nối qua cuộn dòng và cực 3–4 nối tắt bằng cầu trung tính.
+        </div>
+      </div>
+
+      <!-- 3. PRACTICE MODE PANEL (Visible in Practice Mode) -->
+      <div id="practicePanel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col gap-3">
+        <h2 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Chế độ Tự thực hành & Kiểm tra</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Trong chế độ này, các gợi ý cực đấu sẽ bị ẩn đi. Học viên cần tự nhớ sơ đồ công tơ 1 pha (1-3 vào, 2-4 ra) qua CB sau công tơ ra tải để đấu nối và đóng điện.
+        </p>
+        <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 text-xs text-slate-300 space-y-1.5">
+          <div class="font-semibold text-white">Thử nghiệm các lỗi thường gặp:</div>
+          <p>• Đấu dây Pha (L) vào cực 2 và lấy ra ở cực 1 → Quan sát đèn <strong>REV</strong>.</p>
+          <p>• Đấu chập pha ở phía tải → Quan sát <strong>CB sau công tơ nhảy chọn lọc</strong>.</p>
+          <p>• Đấu dây N thẳng từ nguồn tới tải không qua cực 3-4 → Tải chạy nhưng công tơ mất nguồn.</p>
+        </div>
+        <div class="mt-auto pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+          Số dây đã đấu: <span id="wireCountText" class="font-bold text-white">0</span> dây
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ==================== SHARED CORE MODULES ==================== -->
+  <script src="../../shared/js/solvers/bfs.js"></script>
+  <script src="../../shared/js/audio-toast.js"></script>
+  <script src="../../shared/js/svg-wiring.js"></script>
+  <script src="../../shared/js/canvas-zoom-pan.js"></script>
+
+  <!-- ==================== JAVASCRIPT SIMULATION ENGINE ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATA MODEL & TERMINAL DEFINITIONS
+     * ============================================================================
+     */
+    const TERMINALS = {
+      SRC_L:     { id: 'SRC_L',     x: 92,  y: 304, side: 'bottom', label: 'CB Tổng L',    device: 'MCB1',  role: 'L' },
+      SRC_N:     { id: 'SRC_N',     x: 152, y: 304, side: 'bottom', label: 'CB Tổng N',    device: 'MCB1',  role: 'N' },
+      M1:        { id: 'M1',        x: 290, y: 304, side: 'bottom', label: 'Cực 1 (L vào)', device: 'METER', role: 'L' },
+      M2:        { id: 'M2',        x: 350, y: 304, side: 'bottom', label: 'Cực 2 (L ra)',  device: 'METER', role: 'L' },
+      M3:        { id: 'M3',        x: 410, y: 304, side: 'bottom', label: 'Cực 3 (N vào)', device: 'METER', role: 'N' },
+      M4:        { id: 'M4',        x: 470, y: 304, side: 'bottom', label: 'Cực 4 (N ra)',  device: 'METER', role: 'N' },
+      CB2_IN_L:  { id: 'CB2_IN_L',  x: 620, y: 126, side: 'top',    label: 'CB Tải L vào',  device: 'MCB2',  role: 'L' },
+      CB2_IN_N:  { id: 'CB2_IN_N',  x: 684, y: 126, side: 'top',    label: 'CB Tải N vào',  device: 'MCB2',  role: 'N' },
+      CB2_OUT_L: { id: 'CB2_OUT_L', x: 620, y: 304, side: 'bottom', label: 'CB Tải L ra',   device: 'MCB2',  role: 'L' },
+      CB2_OUT_N: { id: 'CB2_OUT_N', x: 684, y: 304, side: 'bottom', label: 'CB Tải N ra',   device: 'MCB2',  role: 'N' },
+      LOAD_L:    { id: 'LOAD_L',    x: 890, y: 304, side: 'bottom', label: 'Tải L',         device: 'LOAD',  role: 'L' },
+      LOAD_N:    { id: 'LOAD_N',    x: 966, y: 304, side: 'bottom', label: 'Tải N',         device: 'LOAD',  role: 'N' },
+    };
+
+    const GUIDE_STEPS = [
+      {
+        id: 1,
+        from: 'SRC_L',
+        to: 'M1',
+        preferredColor: 'red',
+        title: 'Nối dây Pha (L) từ CB Tổng vào Công tơ',
+        desc: 'Chọn dây Đỏ, nối từ cực L (CB Tổng) vào Cực 1 (Công tơ).'
+      },
+      {
+        id: 2,
+        from: 'SRC_N',
+        to: 'M3',
+        preferredColor: 'blue',
+        title: 'Nối dây Trung tính (N) vào Công tơ',
+        desc: 'Chọn dây Xanh, nối từ cực N (CB Tổng) vào Cực 3 (Công tơ).'
+      },
+      {
+        id: 3,
+        from: 'M2',
+        to: 'CB2_IN_L',
+        preferredColor: 'red',
+        title: 'Nối Pha (L) từ Công tơ lên CB sau công tơ',
+        desc: 'Chọn dây Đỏ, nối từ Cực 2 (Công tơ) vào đầu trên L (Vào) của CB sau công tơ.'
+      },
+      {
+        id: 4,
+        from: 'M4',
+        to: 'CB2_IN_N',
+        preferredColor: 'blue',
+        title: 'Nối Trung tính (N) từ Công tơ lên CB sau công tơ',
+        desc: 'Chọn dây Xanh, nối từ Cực 4 (Công tơ) vào đầu trên N (Vào) của CB sau công tơ.'
+      },
+      {
+        id: 5,
+        from: 'CB2_OUT_L',
+        to: 'LOAD_L',
+        preferredColor: 'red',
+        title: 'Nối Pha (L) từ CB sau công tơ ra Tải',
+        desc: 'Chọn dây Đỏ, nối từ đầu dưới L (Ra) của CB sau công tơ sang Tải L.'
+      },
+      {
+        id: 6,
+        from: 'CB2_OUT_N',
+        to: 'LOAD_N',
+        preferredColor: 'blue',
+        title: 'Nối Trung tính (N) từ CB sau công tơ ra Tải',
+        desc: 'Chọn dây Xanh, nối từ đầu dưới N (Ra) của CB sau công tơ sang Tải N.'
+      },
+      {
+        id: 7,
+        action: 'POWER_ON',
+        title: 'Đóng điện lần lượt CB Tổng → CB sau công tơ',
+        desc: 'Gạt CB Tổng lên ON để cấp nguồn công tơ, sau đó gạt CB sau công tơ lên ON để cấp điện cho tải.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. APPLICATION STATE
+     * ============================================================================
+     */
+    const state = {
+      mode: 'guided',
+      flowMode: 'current',     // 'current' | 'power'
+      toolMode: 'wire',        // 'wire' | 'remove'
+      highlightedWireId: null,
+      xray: false,
+      soundEnabled: true,
+      selectedColor: 'red',
+      selectedTerminal: null,
+      wires: [],
+      mcbState: 'OFF',         // 'OFF' | 'ON' | 'TRIP'
+      mcb2State: 'OFF',        // 'OFF' | 'ON' | 'TRIP'
+      kwh: 0.00,
+      lastAnalysis: null,
+      meterInterval: null,
+      isFullscreen: false,
+      view: {
+        baseW: 1120,
+        baseH: 560,
+        x: 0,
+        y: 0,
+        w: 1120,
+        h: 560,
+        zoom: 1
+      }
+    };
+
+    let wireIdCounter = 1;
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO SYNTHESIZER (FROM shared/js/audio-toast.js)
+     * ============================================================================
+     */
+    const playSound = window.SimAudioToast.createSoundPlayer(() => state.soundEnabled);
+    const showToast = window.SimAudioToast.createToast();
+
+    /**
+     * ============================================================================
+     * 4. GRAPH-BASED CIRCUIT ANALYZER ENGINE (BFS FROM shared/js/solvers/bfs.js)
+     * ============================================================================
+     */
+    const { bfsPath, bfsReachable } = window.SimBFS;
+
+    function buildAdjacency(includeCB2) {
+      const adj = {};
+      Object.keys(TERMINALS).forEach(id => { adj[id] = []; });
+
+      // Internal meter conductive paths
+      adj['M1'].push({ to: 'M2', wireId: null, internalType: 'CURRENT_COIL' });
+      adj['M2'].push({ to: 'M1', wireId: null, internalType: 'CURRENT_COIL' });
+      adj['M3'].push({ to: 'M4', wireId: null, internalType: 'NEUTRAL_BUS' });
+      adj['M4'].push({ to: 'M3', wireId: null, internalType: 'NEUTRAL_BUS' });
+
+      // Internal CB2 conductive contacts when CB2 is closed
+      if (includeCB2) {
+        adj['CB2_IN_L'].push({ to: 'CB2_OUT_L', wireId: null, internalType: 'CB2_L' });
+        adj['CB2_OUT_L'].push({ to: 'CB2_IN_L', wireId: null, internalType: 'CB2_L' });
+        adj['CB2_IN_N'].push({ to: 'CB2_OUT_N', wireId: null, internalType: 'CB2_N' });
+        adj['CB2_OUT_N'].push({ to: 'CB2_IN_N', wireId: null, internalType: 'CB2_N' });
+      }
+
+      // User wires
+      state.wires.forEach(w => {
+        adj[w.from].push({ to: w.to, wireId: w.id, internalType: null });
+        adj[w.to].push({ to: w.from, wireId: w.id, internalType: null });
+      });
+
+      return adj;
+    }
+
+    function analyzeCircuit() {
+      const cb2Closed = state.mcb2State === 'ON';
+
+      // STEP 1A: Upstream short circuit (trips CB Tổng)
+      const adjUpstream = buildAdjacency(false);
+      const upstreamShort = bfsPath(adjUpstream, 'SRC_L', 'SRC_N');
+      if (upstreamShort) {
+        const shortWireIds = new Set(upstreamShort.filter(e => e.wireId !== null).map(e => e.wireId));
+        return {
+          status: 'SHORT_CIRCUIT',
+          tripTarget: 'CB1',
+          severity: 'danger',
+          title: 'NGẮN MẠCH TRƯỚC CB TẢI! CB Tổng đã nhảy (TRIP)',
+          desc: 'Phát hiện chập trực tiếp Pha (L) và Trung tính (N) ở khu vực nguồn hoặc hàng kẹp công tơ. Dòng ngắn mạch làm nhảy Aptomat Tổng (trước công tơ) để cắt điện toàn bộ hệ thống.',
+          shortWireIds,
+          flowEdges: [],
+          loadOn: false,
+          meterPowered: false,
+          meterDirection: 0,
+          U: 0, I: 0, P: 0
+        };
+      }
+
+      // STEP 1B: Downstream short circuit (trips CB sau công tơ selectively)
+      const adj = buildAdjacency(cb2Closed);
+      if (cb2Closed) {
+        const downstreamShort = bfsPath(adj, 'SRC_L', 'SRC_N');
+        if (downstreamShort) {
+          const shortWireIds = new Set(downstreamShort.filter(e => e.wireId !== null).map(e => e.wireId));
+          return {
+            status: 'SHORT_CIRCUIT',
+            tripTarget: 'CB2',
+            severity: 'danger',
+            title: 'NGẮN MẠCH PHÍA TẢI! CB sau công tơ đã nhảy chọn lọc (TRIP)',
+            desc: 'Phát hiện chập mạch phía sau Aptomat tải (CB2). Nhờ bảo vệ chọn lọc, CB sau công tơ lập tức nhảy ngắt nhánh tải bị sự cố trong khi CB Tổng và công tơ vẫn an toàn.',
+            shortWireIds,
+            flowEdges: [],
+            loadOn: false,
+            meterPowered: true,
+            meterDirection: 0,
+            U: 220, I: 0, P: 0
+          };
+        }
+      }
+
+      // STEP 2: Potential domains
+      const setL = bfsReachable(adj, 'SRC_L');
+      const setN = bfsReachable(adj, 'SRC_N');
+
+      // STEP 3: Load status
+      const loadL_in_L = setL.has('LOAD_L');
+      const loadL_in_N = setN.has('LOAD_L');
+      const loadN_in_L = setL.has('LOAD_N');
+      const loadN_in_N = setN.has('LOAD_N');
+
+      const loadOn = (loadL_in_L && loadN_in_N) || (loadL_in_N && loadN_in_L);
+      const loadPhaseTerminal = loadL_in_L ? 'LOAD_L' : (loadN_in_L ? 'LOAD_N' : null);
+      const loadNeutralTerminal = loadN_in_N ? 'LOAD_N' : (loadL_in_N ? 'LOAD_L' : null);
+
+      // STEP 4: Meter voltage coil (M1-M3)
+      const m1_in_L = setL.has('M1');
+      const m1_in_N = setN.has('M1');
+      const m3_in_L = setL.has('M3');
+      const m3_in_N = setN.has('M3');
+
+      let meterVoltageSign = 0;
+      if (m1_in_L && m3_in_N) meterVoltageSign = 1;
+      else if (m1_in_N && m3_in_L) meterVoltageSign = -1;
+      const meterPowered = meterVoltageSign !== 0;
+
+      // STEP 5: Trace current & power flow
+      let flowEdges = [];
+      let currentCoilDir = 0;
+      let isMeterBypassed = false;
+
+      if (loadOn) {
+        const pathToLoad = bfsPath(adj, 'SRC_L', loadPhaseTerminal) || [];
+        const pathReturn = bfsPath(adj, loadNeutralTerminal, 'SRC_N') || [];
+
+        const pathToLoadWithoutCoil = bfsPath(adj, 'SRC_L', loadPhaseTerminal, 'CURRENT_COIL');
+        const pathReturnWithoutCoil = bfsPath(adj, loadNeutralTerminal, 'SRC_N', 'CURRENT_COIL');
+        if (pathToLoadWithoutCoil && pathReturnWithoutCoil) {
+          isMeterBypassed = true;
+        }
+
+        pathToLoad.forEach(e => {
+          flowEdges.push({ ...e, type: 'L', powerFrom: e.from, powerTo: e.to });
+          if (e.internalType === 'CURRENT_COIL') {
+            currentCoilDir = (e.from === 'M1' && e.to === 'M2') ? 1 : -1;
+          }
+        });
+        pathReturn.forEach(e => {
+          flowEdges.push({ ...e, type: 'N', powerFrom: e.to, powerTo: e.from });
+          if (e.internalType === 'CURRENT_COIL') {
+            currentCoilDir = (e.from === 'M1' && e.to === 'M2') ? 1 : -1;
+          }
+        });
+      }
+
+      // STEP 6: Diagnostics classification
+      if (!loadOn) {
+        if (loadL_in_L && loadN_in_L) {
+          return {
+            status: 'SAME_POTENTIAL',
+            severity: 'warning',
+            title: 'Tải không chạy (Cả 2 đầu tải cùng nối Pha L)',
+            desc: 'Cả hai cực của tải đều đang nối pha nóng 220V nên hiệu điện thế bằng 0V. Tải không hoạt động và rất nguy hiểm.',
+            flowEdges: [], loadOn: false, meterPowered, meterDirection: 0,
+            U: meterPowered ? 220 : 0, I: 0, P: 0
+          };
+        }
+        if (meterPowered && !cb2Closed) {
+          if (loadL_in_L || loadN_in_L) {
+            return {
+              status: 'LIVE_LOAD_WHEN_CB2_OFF',
+              severity: 'warning',
+              title: 'Nguy hiểm: CB Tải đang OFF nhưng đầu cực Tải vẫn có điện Pha (L)!',
+              desc: 'Tải chưa chạy do dây Trung tính bị ngắt ở CB Tải, nhưng dây Pha (L) đang đấu tắt thẳng ra tải (nối chung cực dưới hoặc không qua tiếp điểm CB Tải). Hãy đấu dây từ Cực 2 công tơ vào cực TRÊN (↓ L Vào) của CB sau công tơ.',
+              flowEdges: [], loadOn: false, meterPowered: true, meterDirection: 0,
+              U: 220, I: 0, P: 0
+            };
+          }
+          return {
+            status: 'WAITING_CB2',
+            severity: 'info',
+            title: 'Công tơ đã có nguồn 220V — Chờ đóng CB sau công tơ',
+            desc: 'Đấu nối phía nguồn vào công tơ đã ổn định (không tải, I = 0A). Hãy gạt Aptomat sau công tơ (CB Tải) lên ON để cấp điện ra tải.',
+            flowEdges: [], loadOn: false, meterPowered: true, meterDirection: 0,
+            U: 220, I: 0, P: 0
+          };
+        }
+        if (meterPowered) {
+          return {
+            status: 'OPEN_LOAD',
+            severity: 'warning',
+            title: 'Hở mạch phía Tải (Công tơ có nguồn nhưng Tải chưa chạy)',
+            desc: 'Công tơ đã sáng màn hình và CB sau công tơ đang ON, nhưng mạch ra tải chưa khép kín. Hãy kiểm tra dây nối từ Cực 2–4 qua CB sau công tơ đến Tải.',
+            flowEdges: [], loadOn: false, meterPowered: true, meterDirection: 0,
+            U: 220, I: 0, P: 0
+          };
+        }
+        return {
+          status: 'OPEN_CIRCUIT',
+          severity: 'warning',
+          title: 'Hở mạch hoàn toàn',
+          desc: 'Chưa có mạch khép kín từ CB Tổng qua công tơ đến tải. Hãy kiểm tra lại dây pha (L) và trung tính (N).',
+          flowEdges: [], loadOn: false, meterPowered: false, meterDirection: 0,
+          U: 0, I: 0, P: 0
+        };
+      }
+
+      if (isMeterBypassed || currentCoilDir === 0) {
+        return {
+          status: 'BYPASS',
+          severity: 'warning',
+          title: 'Cảnh báo: Đấu tắt qua công tơ (Không qua cuộn dòng)',
+          desc: 'Tải hoạt động bình thường nhưng dòng điện đi tắt không qua cuộn dòng (1–2) của công tơ. Công tơ sẽ không đo đếm được điện năng!',
+          flowEdges, loadOn: true, meterPowered, meterDirection: 0,
+          U: meterPowered ? 220 : 0, I: 4.5, P: 1.0
+        };
+      }
+
+      if (!meterPowered) {
+        return {
+          status: 'NO_METER_NEUTRAL',
+          severity: 'warning',
+          title: 'Lỗi: Mất dây Trung tính nuôi công tơ',
+          desc: 'Dòng điện đã đi qua cuộn dòng (1–2) làm tải chạy, nhưng dây trung tính (N) không qua cực 3–4 nên cuộn áp công tơ bị hở, màn hình tắt tối.',
+          flowEdges, loadOn: true, meterPowered: false, meterDirection: 0,
+          U: 0, I: 4.5, P: 1.0
+        };
+      }
+
+      const powerSign = meterVoltageSign * currentCoilDir;
+
+      if (meterVoltageSign === -1) {
+        return {
+          status: 'SWAPPED_LN',
+          severity: 'warning',
+          title: 'Sai quy chuẩn an toàn: Đảo pha Lửa (L) và Trung tính (N)',
+          desc: 'Dây Pha (L) đang đấu vào cầu trung tính (3–4) và dây Trung tính (N) đấu vào cuộn dòng (1–2). Sai kỹ thuật an toàn điện và dễ sai số đo đếm.',
+          flowEdges, loadOn: true, meterPowered: true, meterDirection: powerSign,
+          U: 220, I: 4.5, P: 1.0
+        };
+      }
+
+      if (powerSign === -1) {
+        return {
+          status: 'REVERSE_POLARITY',
+          severity: 'warning',
+          title: 'Lỗi: Đấu ngược cực Vào / Ra (Đảo cực 1 và 2)',
+          desc: 'Dây pha nóng đi vào cực 2 và ra tải ở cực 1. Dòng điện chạy ngược chiều cuộn dòng khiến công tơ báo công suất ngược (đèn REV sáng đỏ, P = -1.0 kW)!',
+          flowEdges, loadOn: true, meterPowered: true, meterDirection: -1,
+          U: 220, I: 4.5, P: -1.0
+        };
+      }
+
+      // Check if Phase (L) or Neutral (N) bypasses CB2 switching contacts
+      const lBypassesCB2 = Boolean(bfsPath(adjUpstream, 'SRC_L', loadPhaseTerminal));
+      const nBypassesCB2 = Boolean(bfsPath(adjUpstream, loadNeutralTerminal, 'SRC_N'));
+
+      if (lBypassesCB2 && nBypassesCB2) {
+        return {
+          status: 'BYPASS_CB2',
+          severity: 'warning',
+          title: 'Lỗi: Đấu tắt qua CB sau công tơ (CB Tải không cắt được điện!)',
+          desc: 'Cả hai dây từ công tơ (cực 2, 4) và dây ra tải đang đấu chung vào cùng một phía cực của CB sau công tơ (hoặc nối thẳng ra tải), bỏ qua tiếp điểm đóng cắt. Do đó dù CB Tải đang OFF, tải vẫn chạy bình thường! Hãy chuyển dây từ cực 2 và 4 công tơ lên 2 cực TRÊN (↓ L Vào, ↓ N Vào) của CB sau công tơ.',
+          flowEdges, loadOn: true, meterPowered: true, meterDirection: powerSign,
+          U: 220, I: 4.5, P: 1.0
+        };
+      }
+
+      if (lBypassesCB2) {
+        return {
+          status: 'BYPASS_CB2_L',
+          severity: 'warning',
+          title: 'Lỗi nguy hiểm: Dây Pha (L) đấu tắt không qua CB sau công tơ',
+          desc: 'Dây Pha (L) đang nối tắt bỏ qua tiếp điểm của CB sau công tơ (ví dụ đấu chung cực dưới L Ra). Khi gạt CB Tải về OFF, thiết bị vẫn còn điện áp 220V rất nguy hiểm! Hãy đấu dây từ cực 2 công tơ vào cực TRÊN (↓ L Vào) của CB Tải.',
+          flowEdges, loadOn: true, meterPowered: true, meterDirection: powerSign,
+          U: 220, I: 4.5, P: 1.0
+        };
+      }
+
+      if (nBypassesCB2) {
+        return {
+          status: 'BYPASS_CB2_N',
+          severity: 'warning',
+          title: 'Cảnh báo: Dây Trung tính (N) đấu tắt không qua CB sau công tơ',
+          desc: 'Dây Pha (L) đã qua CB Tải nhưng dây Trung tính (N) đang đấu tắt không qua tiếp điểm cực N của CB 2P. Hãy đấu dây từ cực 4 công tơ vào cực TRÊN (↓ N Vào) và lấy ra ở cực DƯỚI (N Ra ↓) của CB sau công tơ.',
+          flowEdges, loadOn: true, meterPowered: true, meterDirection: powerSign,
+          U: 220, I: 4.5, P: 1.0
+        };
+      }
+
+      return {
+        status: 'CORRECT',
+        severity: 'success',
+        title: 'Đấu nối ĐÚNG CHUẨN kỹ thuật (Có CB sau công tơ)!',
+        desc: 'Mạch đi đúng trình tự: CB Tổng → Công tơ (1–3 vào, 2–4 ra) → CB sau công tơ → Tải. Công tơ đo đếm chính xác, đèn xung IMP chớp đều và tải vận hành an toàn.',
+        flowEdges, loadOn: true, meterPowered: true, meterDirection: 1,
+        U: 220, I: 4.5, P: 1.0
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 5. SVG RENDERING: TERMINALS, WIRES, POWER ARROWS & X-RAY
+     * ============================================================================
+     */
+    const { computeWirePath, getSvgPoint, highlightWireById } = window.SimSvgWiring;
+
+    function renderTerminals() {
+      const layer = document.getElementById('terminalsLayer');
+      layer.innerHTML = '';
+
+      let guideTargets = [];
+      if (state.mode === 'guided' && state.mcbState !== 'ON') {
+        const nextStep = getNextIncompleteGuideStep();
+        if (nextStep && nextStep.from && nextStep.to) {
+          guideTargets = [nextStep.from, nextStep.to];
+        }
+      }
+
+      Object.values(TERMINALS).forEach(t => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'terminal-group');
+        g.setAttribute('data-id', t.id);
+
+        if (guideTargets.includes(t.id)) {
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('cx', t.x);
+          ring.setAttribute('cy', t.y);
+          ring.setAttribute('r', '16');
+          ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', t.role === 'L' ? '#f87171' : '#60a5fa');
+          ring.setAttribute('class', 'guide-ring');
+          g.appendChild(ring);
+        }
+
+        if (state.selectedTerminal === t.id) {
+          const selRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          selRing.setAttribute('cx', t.x);
+          selRing.setAttribute('cy', t.y);
+          selRing.setAttribute('r', '16');
+          selRing.setAttribute('fill', 'rgba(56, 189, 248, 0.25)');
+          selRing.setAttribute('stroke', '#38bdf8');
+          selRing.setAttribute('stroke-width', '2.5');
+          g.appendChild(selRing);
+        }
+
+        // Larger touch target for mobile fingers
+        const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hitArea.setAttribute('cx', t.x);
+        hitArea.setAttribute('cy', t.y);
+        hitArea.setAttribute('r', '24');
+        hitArea.setAttribute('fill', 'transparent');
+        g.appendChild(hitArea);
+
+        const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        outer.setAttribute('class', 'terminal-outer');
+        outer.setAttribute('cx', t.x);
+        outer.setAttribute('cy', t.y);
+        outer.setAttribute('r', '10');
+        outer.setAttribute('fill', '#cbd5e1');
+        outer.setAttribute('stroke', '#475569');
+        outer.setAttribute('stroke-width', '2');
+        g.appendChild(outer);
+
+        const slot1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        slot1.setAttribute('x1', t.x - 5);
+        slot1.setAttribute('y1', t.y);
+        slot1.setAttribute('x2', t.x + 5);
+        slot1.setAttribute('y2', t.y);
+        slot1.setAttribute('stroke', '#334155');
+        slot1.setAttribute('stroke-width', '1.8');
+        g.appendChild(slot1);
+
+        const slot2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        slot2.setAttribute('x1', t.x);
+        slot2.setAttribute('y1', t.y - 5);
+        slot2.setAttribute('x2', t.x);
+        slot2.setAttribute('y2', t.y + 5);
+        slot2.setAttribute('stroke', '#334155');
+        slot2.setAttribute('stroke-width', '1.8');
+        g.appendChild(slot2);
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const svgEl = document.getElementById('simSvg');
+          if (svgEl && svgEl.dataset.justDragged) return;
+          handleTerminalClick(t.id);
+        });
+
+        layer.appendChild(g);
+      });
+    }
+
+    function renderWires() {
+      const layer = document.getElementById('wiresLayer');
+      layer.innerHTML = '';
+
+      const analysis = state.mcbState === 'ON' ? state.lastAnalysis : null;
+      const shortWireIds = (state.lastAnalysis && state.lastAnalysis.status === 'SHORT_CIRCUIT' && state.lastAnalysis.shortWireIds)
+        ? state.lastAnalysis.shortWireIds
+        : null;
+
+      state.wires.forEach((w, idx) => {
+        const t1 = TERMINALS[w.from];
+        const t2 = TERMINALS[w.to];
+        const d = computeWirePath(t1, t2, idx);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'user-wire-group');
+
+        // Main insulated wire body
+        const mainPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        mainPath.setAttribute('d', d);
+        mainPath.setAttribute('fill', 'none');
+        mainPath.setAttribute('stroke', w.color === 'red' ? '#ef4444' : '#3b82f6');
+        mainPath.setAttribute('stroke-width', '6.5');
+        mainPath.setAttribute('stroke-linecap', 'round');
+        mainPath.setAttribute('stroke-linejoin', 'round');
+        mainPath.setAttribute('filter', 'url(#wireShadow)');
+        mainPath.setAttribute('data-wire-id', String(w.id));
+        mainPath.style.pointerEvents = 'none';
+
+        const wireClasses = ['wire-main'];
+        if (state.highlightedWireId === w.id) wireClasses.push('wire-highlighted');
+        if (shortWireIds && shortWireIds.has(w.id)) wireClasses.push('short-circuit-wire');
+        mainPath.setAttribute('class', wireClasses.join(' '));
+        g.appendChild(mainPath);
+
+        // Live electric current (I) or power (P) animated overlay
+        const fe = (analysis && analysis.flowEdges)
+          ? analysis.flowEdges.find(e => e.wireId === w.id)
+          : null;
+
+        if (fe) {
+          const isPower = state.flowMode === 'power';
+          const isFwd = isPower
+            ? (fe.powerFrom === w.from && fe.powerTo === w.to)
+            : (fe.from === w.from && fe.to === w.to);
+
+          const flowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          flowPath.setAttribute('d', d);
+          flowPath.setAttribute('fill', 'none');
+          flowPath.setAttribute('stroke', isPower ? '#4ade80' : (fe.type === 'L' ? '#fef08a' : '#7dd3fc'));
+          flowPath.setAttribute('stroke-width', isPower ? '4' : '3.2');
+          flowPath.setAttribute('stroke-linecap', 'round');
+          flowPath.setAttribute('stroke-linejoin', 'round');
+          flowPath.setAttribute('class', isPower
+            ? (isFwd ? 'power-flow-fwd' : 'power-flow-rev')
+            : (isFwd ? 'current-flow-fwd' : 'current-flow-rev')
+          );
+          flowPath.style.pointerEvents = 'none';
+          g.appendChild(flowPath);
+        }
+
+        // Copper ferrule pins
+        [t1, t2].forEach(pt => {
+          const pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pin.setAttribute('cx', pt.x);
+          pin.setAttribute('cy', pt.y);
+          pin.setAttribute('r', '4.2');
+          pin.setAttribute('fill', '#f59e0b');
+          pin.style.pointerEvents = 'none';
+          g.appendChild(pin);
+        });
+
+        // Only attach clickable hit area when explicitly in "✂️ Tháo dây" mode
+        if (state.toolMode === 'remove') {
+          const hitPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          hitPath.setAttribute('d', d);
+          hitPath.setAttribute('fill', 'none');
+          hitPath.setAttribute('stroke', 'transparent');
+          hitPath.setAttribute('stroke-width', '30');
+          hitPath.setAttribute('class', 'user-wire-hit');
+          hitPath.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const svgEl = document.getElementById('simSvg');
+            if (svgEl && svgEl.dataset.justDragged) return;
+            removeWire(w.id);
+          });
+          g.appendChild(hitPath);
+        }
+
+        layer.appendChild(g);
+
+        // Directional Power Arrows along the wire when in Power (P) mode
+        if (fe && state.flowMode === 'power') {
+          try {
+            const totalLen = mainPath.getTotalLength();
+            if (totalLen > 50) {
+              const isFwd = (fe.powerFrom === w.from && fe.powerTo === w.to);
+              const fracs = totalLen > 240 ? [0.32, 0.68] : [0.5];
+              fracs.forEach(frac => {
+                const dist = totalLen * frac;
+                const pA = mainPath.getPointAtLength(Math.max(0, dist - 3));
+                const pB = mainPath.getPointAtLength(Math.min(totalLen, dist + 3));
+                let angle = Math.atan2(pB.y - pA.y, pB.x - pA.x) * (180 / Math.PI);
+                if (!isFwd) angle += 180;
+
+                const arrowG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                arrowG.setAttribute('transform', `translate(${pA.x.toFixed(1)}, ${pA.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+                arrowG.style.pointerEvents = 'none';
+                arrowG.innerHTML = `
+                  <polygon points="8,0 -6,-5.5 -3,0 -6,5.5" fill="#4ade80" stroke="#052e16" stroke-width="1.2" />
+                `;
+                layer.appendChild(arrowG);
+              });
+            }
+          } catch (err) {
+            // Safe fallback if SVG path length is unavailable
+          }
+        }
+
+        // In "✂️ Tháo dây" mode, show clickable ✕ badge at midpoint of each wire
+        if (state.toolMode === 'remove') {
+          let midPt = { x: (t1.x + t2.x) / 2, y: (t1.y + t2.y) / 2 + 40 };
+          try {
+            const totalLen = mainPath.getTotalLength();
+            if (totalLen > 0) {
+              midPt = mainPath.getPointAtLength(totalLen * 0.5);
+            }
+          } catch (err) {
+            // Safe geometric fallback
+          }
+
+          const badgeG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          badgeG.setAttribute('class', 'wire-delete-badge');
+          badgeG.setAttribute('transform', `translate(${midPt.x.toFixed(1)}, ${midPt.y.toFixed(1)})`);
+          badgeG.innerHTML = `
+            <circle cx="0" cy="0" r="20" fill="transparent" />
+            <circle cx="0" cy="0" r="12" fill="#991b1b" stroke="#fecaca" stroke-width="2" />
+            <line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          `;
+          badgeG.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeWire(w.id);
+          });
+          layer.appendChild(badgeG);
+        }
+      });
+
+      updateXrayFlow(analysis);
+      renderPowerFlowBanner(analysis);
+      renderWiredList();
+
+      const countEl = document.getElementById('wireCountText');
+      if (countEl) countEl.textContent = state.wires.length;
+    }
+
+    function renderWiredList() {
+      const container = document.getElementById('wiredListContainer');
+      const countBadge = document.getElementById('wiredListCount');
+      if (!container) return;
+
+      if (countBadge) countBadge.textContent = state.wires.length;
+      container.innerHTML = '';
+
+      if (state.wires.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500 italic">Chưa có dây nào được đấu nối.</span>';
+        return;
+      }
+
+      state.wires.forEach(w => {
+        const t1 = TERMINALS[w.from];
+        const t2 = TERMINALS[w.to];
+        const isRed = w.color === 'red';
+
+        const chip = document.createElement('div');
+        chip.className = `inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl text-[11px] font-semibold border transition-all ${
+          isRed
+            ? 'bg-red-500/10 border-red-500/35 text-red-200 hover:border-red-400'
+            : 'bg-blue-500/10 border-blue-500/35 text-blue-200 hover:border-blue-400'
+        }`;
+
+        chip.onmouseenter = () => highlightWire(w.id);
+        chip.onmouseleave = () => highlightWire(null);
+
+        chip.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${isRed ? 'bg-red-500' : 'bg-blue-500'} shrink-0"></span>
+          <span>${t1.label} ↔ ${t2.label}</span>
+          <button onclick="removeWire(${w.id})" class="ml-1 w-5 h-5 rounded-lg bg-slate-800/90 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center font-bold transition-colors" title="Tháo riêng dây này">
+            ✕
+          </button>
+        `;
+        container.appendChild(chip);
+      });
+    }
+
+    // Toggle highlight class directly on SVG path to avoid resetting animations
+    function highlightWire(wireId) {
+      if (state.highlightedWireId === wireId) return;
+      state.highlightedWireId = wireId;
+      highlightWireById('wiresLayer', wireId);
+    }
+
+    function renderPowerFlowBanner(analysis) {
+      const layer = document.getElementById('powerFlowBannerLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      if (state.flowMode !== 'power' || state.mcbState !== 'ON' || !analysis || !analysis.loadOn) {
+        return;
+      }
+
+      const isRev = analysis.meterDirection === -1;
+      const badgeColor = isRev ? '#f59e0b' : '#22c55e';
+      const badgeBg = isRev ? 'rgba(120, 53, 15, 0.92)' : 'rgba(5, 46, 22, 0.92)';
+      const pLabel = isRev ? 'P = -1.0 kW (NGƯỢC)' : 'P = +1.0 kW';
+
+      // Overhead directional chevrons between devices
+      const gaps = [
+        { x: 218, y: 212 }, // CB1 -> Meter
+        { x: 547, y: 212 }, // Meter -> CB2
+        { x: 768, y: 212 }  // CB2 -> Load
+      ];
+
+      gaps.forEach(pos => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+        g.innerHTML = `
+          <rect x="-24" y="-14" width="48" height="28" rx="8" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.5" />
+          <text x="-8" y="4" text-anchor="middle" fill="${badgeColor}" font-size="11" font-weight="800">P</text>
+          <polygon points="14,0 3,-6 6,0 3,6" fill="${badgeColor}" />
+        `;
+        layer.appendChild(g);
+      });
+
+      // Top summary pill
+      const topG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      topG.setAttribute('transform', 'translate(560, 74)');
+      topG.innerHTML = `
+        <rect x="-150" y="-13" width="300" height="24" rx="12" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.5" />
+        <text x="0" y="3" text-anchor="middle" fill="#dcfce7" font-size="10.5" font-weight="800">
+          CHIỀU CÔNG SUẤT: NGUỒN ➔ CÔNG TƠ ➔ TẢI (${pLabel})
+        </text>
+      `;
+      layer.appendChild(topG);
+    }
+
+    function updateXrayFlow(analysis) {
+      const flowI = document.getElementById('xrayFlowCurrent');
+      const flowN = document.getElementById('xrayFlowNeutral');
+      const flowCB2L = document.getElementById('xrayFlowCB2L');
+      const flowCB2N = document.getElementById('xrayFlowCB2N');
+
+      [flowI, flowN, flowCB2L, flowCB2N].forEach(el => {
+        if (!el) return;
+        el.setAttribute('opacity', '0');
+        el.setAttribute('class', '');
+      });
+
+      if (!analysis || !analysis.flowEdges || analysis.flowEdges.length === 0) return;
+
+      const isPower = state.flowMode === 'power';
+
+      analysis.flowEdges.forEach(fe => {
+        if (fe.internalType === 'CURRENT_COIL' && flowI) {
+          const isFwd = isPower ? (fe.powerFrom === 'M1') : (fe.from === 'M1');
+          flowI.setAttribute('stroke', isPower ? '#4ade80' : '#fef08a');
+          flowI.setAttribute('opacity', '1');
+          flowI.setAttribute('class', isPower ? (isFwd ? 'power-flow-fwd' : 'power-flow-rev') : (isFwd ? 'current-flow-fwd' : 'current-flow-rev'));
+        }
+        if (fe.internalType === 'NEUTRAL_BUS' && flowN) {
+          const isFwd = isPower ? (fe.powerFrom === 'M3') : (fe.from === 'M3');
+          flowN.setAttribute('stroke', isPower ? '#4ade80' : '#7dd3fc');
+          flowN.setAttribute('opacity', '1');
+          flowN.setAttribute('class', isPower ? (isFwd ? 'power-flow-fwd' : 'power-flow-rev') : (isFwd ? 'current-flow-fwd' : 'current-flow-rev'));
+        }
+        if (fe.internalType === 'CB2_L' && flowCB2L) {
+          const isFwd = isPower ? (fe.powerFrom === 'CB2_IN_L') : (fe.from === 'CB2_IN_L');
+          flowCB2L.setAttribute('stroke', isPower ? '#4ade80' : '#fef08a');
+          flowCB2L.setAttribute('opacity', '1');
+          flowCB2L.setAttribute('class', isPower ? (isFwd ? 'power-flow-fwd' : 'power-flow-rev') : (isFwd ? 'current-flow-fwd' : 'current-flow-rev'));
+        }
+        if (fe.internalType === 'CB2_N' && flowCB2N) {
+          const isFwd = isPower ? (fe.powerFrom === 'CB2_IN_N') : (fe.from === 'CB2_IN_N');
+          flowCB2N.setAttribute('stroke', isPower ? '#4ade80' : '#7dd3fc');
+          flowCB2N.setAttribute('opacity', '1');
+          flowCB2N.setAttribute('class', isPower ? (isFwd ? 'power-flow-fwd' : 'power-flow-rev') : (isFwd ? 'current-flow-fwd' : 'current-flow-rev'));
+        }
+      });
+    }
+
+    function spawnShortCircuitSpark(targetCB) {
+      const layer = document.getElementById('sparksLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      const cx = targetCB === 'CB2' ? 652 : 122;
+      const cy = 220;
+
+      const sparkG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      sparkG.setAttribute('transform', `translate(${cx}, ${cy})`);
+      sparkG.innerHTML = `
+        <g class="spark-anim">
+          <polygon points="0,-42 10,-12 38,-22 16,2 40,26 10,14 0,44 -10,14 -38,26 -16,2 -40,-22 -10,-12" fill="#fef08a" stroke="#f97316" stroke-width="3" />
+          <circle cx="0" cy="0" r="14" fill="#ffffff" />
+        </g>
+      `;
+      layer.appendChild(sparkG);
+
+      const board = document.getElementById('boardContainer');
+      if (board) {
+        board.classList.remove('shake-effect');
+        void board.offsetWidth;
+        board.classList.add('shake-effect');
+      }
+
+      setTimeout(() => {
+        if (layer) layer.innerHTML = '';
+      }, 500);
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTERACTION HANDLERS (WIRING, REMOVAL, BREAKERS, CONTROLS)
+     * ============================================================================
+     */
+    function handleTerminalClick(termId) {
+      if (state.mcbState === 'ON') {
+        playSound('warn');
+        showToast('⚡ An toàn điện: Vui lòng CẮT CB Tổng (OFF) trước khi đấu hoặc tháo dây!', 'warning');
+        return;
+      }
+
+      if (state.toolMode === 'remove') {
+        state.toolMode = 'wire';
+        updateToolButtonsUI();
+        renderWires();
+      }
+
+      if (state.mcbState === 'TRIP') state.mcbState = 'OFF';
+      if (state.mcb2State === 'TRIP') state.mcb2State = 'OFF';
+      updateMCBVisuals();
+
+      if (!state.selectedTerminal) {
+        state.selectedTerminal = termId;
+        playSound('click');
+        renderTerminals();
+      } else if (state.selectedTerminal === termId) {
+        state.selectedTerminal = null;
+        hidePreviewWire();
+        renderTerminals();
+      } else {
+        const fromId = state.selectedTerminal;
+        const toId = termId;
+
+        const exists = state.wires.some(
+          w => (w.from === fromId && w.to === toId) || (w.from === toId && w.to === fromId)
+        );
+        if (exists) {
+          showToast('Hai cực này đã được nối dây với nhau rồi.', 'info');
+        } else {
+          state.wires.push({
+            id: wireIdCounter++,
+            from: fromId,
+            to: toId,
+            color: state.selectedColor
+          });
+          playSound('click');
+
+          if (state.mode === 'guided') {
+            const nextStep = getNextIncompleteGuideStep();
+            if (nextStep && nextStep.preferredColor) {
+              selectWireColor(nextStep.preferredColor, true);
+            }
+          }
+        }
+
+        state.selectedTerminal = null;
+        hidePreviewWire();
+        renderAll();
+      }
+    }
+
+    function removeWire(wireId) {
+      if (state.mcbState === 'ON') {
+        playSound('warn');
+        showToast('⚡ An toàn điện: Hãy CẮT CB Tổng (OFF) trước khi tháo dây!', 'warning');
+        return;
+      }
+      const targetWire = state.wires.find(w => w.id === wireId);
+      if (!targetWire) return;
+
+      if (state.mcbState === 'TRIP') state.mcbState = 'OFF';
+      if (state.mcb2State === 'TRIP') state.mcb2State = 'OFF';
+      state.wires = state.wires.filter(w => w.id !== wireId);
+      if (state.highlightedWireId === wireId) state.highlightedWireId = null;
+
+      playSound('click');
+      renderAll();
+
+      const t1 = TERMINALS[targetWire.from];
+      const t2 = TERMINALS[targetWire.to];
+      showToast(`✂️ Đã tháo dây: ${t1.label} ↔ ${t2.label}`, 'info');
+    }
+
+    function undoLastWire() {
+      if (state.wires.length === 0) {
+        showToast('Không có dây nào để gỡ.', 'info');
+        return;
+      }
+      const lastWire = state.wires[state.wires.length - 1];
+      removeWire(lastWire.id);
+    }
+
+    function toggleRemoveTool() {
+      if (state.mcbState === 'ON') {
+        playSound('warn');
+        showToast('⚡ An toàn điện: Vui lòng CẮT CB Tổng (OFF) trước khi tháo dây!', 'warning');
+        return;
+      }
+      state.toolMode = (state.toolMode === 'remove') ? 'wire' : 'remove';
+      state.selectedTerminal = null;
+      hidePreviewWire();
+      playSound('click');
+      updateToolButtonsUI();
+      renderTerminals();
+      renderWires();
+
+      if (state.toolMode === 'remove') {
+        showToast('✂️ Chế độ Tháo dây: Chạm vào dấu ✕ trên sợi dây bất kỳ để gỡ.', 'info');
+      }
+    }
+
+    function updateToolButtonsUI() {
+      const btnRed = document.getElementById('btnWireRed');
+      const btnBlue = document.getElementById('btnWireBlue');
+      const btnRemove = document.getElementById('btnToolRemove');
+      const fsRed = document.getElementById('fsBtnRed');
+      const fsBlue = document.getElementById('fsBtnBlue');
+      const fsRemove = document.getElementById('fsBtnRemove');
+
+      const isRemove = state.toolMode === 'remove';
+      const isRed = !isRemove && state.selectedColor === 'red';
+      const isBlue = !isRemove && state.selectedColor === 'blue';
+
+      btnRed.className = isRed
+        ? 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-red-500 bg-red-500/15 text-red-300 transition-all shadow-sm'
+        : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-red-500/60 transition-all';
+
+      btnBlue.className = isBlue
+        ? 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-blue-500 bg-blue-500/15 text-blue-300 transition-all shadow-sm'
+        : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-blue-500/60 transition-all';
+
+      if (btnRemove) {
+        btnRemove.className = isRemove
+          ? 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 border-rose-500 bg-rose-500/20 text-rose-200 transition-all shadow-sm'
+          : 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-2 border-slate-700 bg-slate-800 text-slate-300 hover:border-rose-500/70 hover:text-rose-200 transition-all';
+      }
+
+      if (fsRed && fsBlue && fsRemove) {
+        fsRed.className = isRed
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-red-500 bg-red-500/20 text-red-300 flex items-center gap-1.5'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 flex items-center gap-1.5';
+        fsBlue.className = isBlue
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-blue-500 bg-blue-500/20 text-blue-300 flex items-center gap-1.5'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 flex items-center gap-1.5';
+        fsRemove.className = isRemove
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-500 bg-rose-500/25 text-rose-200 flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 flex items-center gap-1';
+      }
+    }
+
+    function clearAllWires() {
+      state.mcbState = 'OFF';
+      state.mcb2State = 'OFF';
+      state.toolMode = 'wire';
+      state.highlightedWireId = null;
+      state.kwh = 0.00;
+      stopMeterLoop();
+      state.wires = [];
+      state.selectedTerminal = null;
+      state.lastAnalysis = null;
+      hidePreviewWire();
+      updateToolButtonsUI();
+      playSound('click');
+      renderAll();
+      updateDiagnostics(null);
+      showToast('Đã tháo toàn bộ dây dẫn và đặt lại chỉ số kWh.', 'info');
+    }
+
+    function selectWireColor(color, silent = false) {
+      const wasRemove = state.toolMode === 'remove';
+      state.selectedColor = color;
+      state.toolMode = 'wire';
+      updateToolButtonsUI();
+      if (wasRemove) renderWires();
+      if (!silent) playSound('click');
+    }
+
+    function setFlowMode(mode) {
+      state.flowMode = mode;
+      const btnI = document.getElementById('btnFlowCurrent');
+      const btnP = document.getElementById('btnFlowPower');
+      const fsFlow = document.getElementById('fsBtnFlow');
+      const legend = document.getElementById('svgFlowLegendText');
+
+      if (mode === 'power') {
+        btnP.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        btnI.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+        if (fsFlow) {
+          fsFlow.textContent = '🔋 Công suất P';
+          fsFlow.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/20 text-emerald-300';
+        }
+        if (legend) {
+          legend.textContent = '🔋 Chế độ Công suất (P): Năng lượng truyền MỘT CHIỀU (mũi tên xanh lá) từ Nguồn ➔ Công tơ ➔ CB sau công tơ ➔ Tải';
+        }
+      } else {
+        btnI.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        btnP.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+        if (fsFlow) {
+          fsFlow.textContent = '⚡ Dòng I';
+          fsFlow.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300';
+        }
+        if (legend) {
+          legend.textContent = '⚡ Chế độ Dòng điện (I): Dòng chạy mạch kín — Đi trên dây Pha L (vàng) → Tải → Về trên dây Trung tính N (xanh lam)';
+        }
+      }
+
+      playSound('click');
+      renderWires();
+    }
+
+    function evaluateLiveCircuit() {
+      if (state.mcbState !== 'ON') {
+        stopMeterLoop();
+        state.lastAnalysis = null;
+        renderAll();
+        updateDiagnostics(null);
+        return;
+      }
+
+      const analysis = analyzeCircuit();
+      state.lastAnalysis = analysis;
+
+      if (analysis.status === 'SHORT_CIRCUIT') {
+        playSound('short');
+        spawnShortCircuitSpark(analysis.tripTarget);
+        if (analysis.tripTarget === 'CB1') {
+          state.mcbState = 'TRIP';
+          stopMeterLoop();
+          showToast('💥 NGẮN MẠCH! CB Tổng đã nhảy (TRIP) để bảo vệ.', 'danger');
+        } else {
+          state.mcb2State = 'TRIP';
+          stopMeterLoop();
+          showToast('⚡ NGẮN MẠCH PHÍA TẢI! CB sau công tơ đã nhảy chọn lọc (TRIP).', 'danger');
+        }
+        renderAll();
+        updateDiagnostics(analysis);
+        return;
+      }
+
+      if (analysis.status === 'CORRECT') {
+        playSound('success');
+      } else if (analysis.severity === 'warning') {
+        playSound('warn');
+      }
+
+      if (analysis.meterPowered && analysis.loadOn && analysis.meterDirection !== 0) {
+        startMeterLoop(analysis.meterDirection);
+      } else {
+        stopMeterLoop();
+      }
+
+      renderAll();
+      updateDiagnostics(analysis);
+    }
+
+    function toggleMCB1() {
+      state.selectedTerminal = null;
+      state.toolMode = 'wire';
+      hidePreviewWire();
+      updateToolButtonsUI();
+
+      if (state.mcbState === 'ON') {
+        state.mcbState = 'OFF';
+        playSound('switch');
+        evaluateLiveCircuit();
+      } else {
+        state.mcbState = 'ON';
+        playSound('switch');
+        evaluateLiveCircuit();
+      }
+    }
+
+    function toggleMCB2() {
+      state.selectedTerminal = null;
+      hidePreviewWire();
+
+      if (state.mcb2State === 'ON') {
+        state.mcb2State = 'OFF';
+      } else {
+        state.mcb2State = 'ON';
+      }
+      playSound('switch');
+
+      if (state.mcbState === 'ON') {
+        evaluateLiveCircuit();
+      } else {
+        renderAll();
+      }
+    }
+
+    function startMeterLoop(direction) {
+      stopMeterLoop();
+      const ledImp = document.getElementById('ledImp');
+      const ledRev = document.getElementById('ledRev');
+
+      state.meterInterval = setInterval(() => {
+        if (state.mcbState !== 'ON') {
+          stopMeterLoop();
+          return;
+        }
+        if (direction === 1) {
+          state.kwh += 0.01;
+          updateMeterLCD(true, 1);
+          if (ledImp) {
+            ledImp.setAttribute('fill', '#ef4444');
+            setTimeout(() => {
+              if (state.mcbState === 'ON') ledImp.setAttribute('fill', '#475569');
+            }, 140);
+          }
+        } else if (direction === -1) {
+          // Reverse polarity: blink IMP & REV LEDs as warning without incrementing kWh
+          if (ledImp) {
+            ledImp.setAttribute('fill', '#f59e0b');
+            setTimeout(() => {
+              if (state.mcbState === 'ON') ledImp.setAttribute('fill', '#475569');
+            }, 140);
+          }
+          if (ledRev) {
+            ledRev.setAttribute('fill', '#ef4444');
+            setTimeout(() => {
+              if (state.mcbState === 'ON' && state.lastAnalysis && state.lastAnalysis.meterDirection === -1) {
+                ledRev.setAttribute('fill', '#991b1b');
+              }
+            }, 350);
+          }
+        }
+      }, 700);
+    }
+
+    function stopMeterLoop() {
+      if (state.meterInterval) {
+        clearInterval(state.meterInterval);
+        state.meterInterval = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. VISUAL UPDATES (MCB, METER LCD, LOAD, DIAGNOSTICS, GUIDED STEPS)
+     * ============================================================================
+     */
+    function updateMCBVisuals() {
+      // CB1 Visuals
+      const ind1 = document.getElementById('mcb1Indicator');
+      const txt1 = document.getElementById('mcb1IndicatorText');
+      const lev1 = document.getElementById('mcb1LeverGroup');
+      const btn1 = document.getElementById('btnPowerToggle');
+      const btnTxt1 = document.getElementById('btnPowerText');
+      const fsCB1 = document.getElementById('fsBtnCB1');
+
+      if (state.mcbState === 'ON') {
+        ind1.setAttribute('fill', '#ef4444');
+        txt1.textContent = 'ON';
+        txt1.setAttribute('fill', '#ffffff');
+        lev1.setAttribute('transform', 'translate(0, 0)');
+        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/20 transition-all active:scale-95';
+        btnTxt1.textContent = 'CB Tổng: ON';
+        if (fsCB1) {
+          fsCB1.textContent = 'CB Tổng: ON';
+          fsCB1.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white';
+        }
+      } else if (state.mcbState === 'TRIP') {
+        ind1.setAttribute('fill', '#f59e0b');
+        txt1.textContent = 'TRIP';
+        txt1.setAttribute('fill', '#0f172a');
+        lev1.setAttribute('transform', 'translate(0, 12)');
+        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white shadow-lg transition-all active:scale-95';
+        btnTxt1.textContent = 'CB Tổng: TRIP';
+        if (fsCB1) {
+          fsCB1.textContent = 'CB Tổng: TRIP';
+          fsCB1.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white';
+        }
+      } else {
+        ind1.setAttribute('fill', '#22c55e');
+        txt1.textContent = 'OFF';
+        txt1.setAttribute('fill', '#052e16');
+        lev1.setAttribute('transform', 'translate(0, 22)');
+        btn1.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all active:scale-95';
+        btnTxt1.textContent = 'CB Tổng: OFF';
+        if (fsCB1) {
+          fsCB1.textContent = 'CB Tổng: OFF';
+          fsCB1.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white';
+        }
+      }
+
+      // CB2 Visuals
+      const ind2 = document.getElementById('mcb2Indicator');
+      const txt2 = document.getElementById('mcb2IndicatorText');
+      const lev2 = document.getElementById('mcb2LeverGroup');
+      const btn2 = document.getElementById('btnPowerToggle2');
+      const btnTxt2 = document.getElementById('btnPowerText2');
+      const fsCB2 = document.getElementById('fsBtnCB2');
+
+      if (state.mcb2State === 'ON') {
+        ind2.setAttribute('fill', '#ef4444');
+        txt2.textContent = 'ON';
+        txt2.setAttribute('fill', '#ffffff');
+        lev2.setAttribute('transform', 'translate(0, 0)');
+        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white shadow-lg transition-all active:scale-95';
+        btnTxt2.textContent = 'CB Tải: ON';
+        if (fsCB2) {
+          fsCB2.textContent = 'CB Tải: ON';
+          fsCB2.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white';
+        }
+      } else if (state.mcb2State === 'TRIP') {
+        ind2.setAttribute('fill', '#f59e0b');
+        txt2.textContent = 'TRIP';
+        txt2.setAttribute('fill', '#0f172a');
+        lev2.setAttribute('transform', 'translate(0, 12)');
+        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white shadow-lg transition-all active:scale-95';
+        btnTxt2.textContent = 'CB Tải: TRIP';
+        if (fsCB2) {
+          fsCB2.textContent = 'CB Tải: TRIP';
+          fsCB2.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white';
+        }
+      } else {
+        ind2.setAttribute('fill', '#22c55e');
+        txt2.textContent = 'OFF';
+        txt2.setAttribute('fill', '#052e16');
+        lev2.setAttribute('transform', 'translate(0, 22)');
+        btn2.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-all active:scale-95';
+        btnTxt2.textContent = 'CB Tải: OFF';
+        if (fsCB2) {
+          fsCB2.textContent = 'CB Tải: OFF';
+          fsCB2.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 border border-slate-600';
+        }
+      }
+
+      // Live Voltage Badge
+      const badge = document.getElementById('powerStatusBadge');
+      const dot = document.getElementById('powerDot');
+      const badgeText = document.getElementById('powerBadgeText');
+
+      if (state.mcbState === 'ON') {
+        badge.className = 'absolute top-3 right-3 z-10 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border bg-red-950/90 border-red-500/60 text-red-300 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 animate-ping';
+        badgeText.textContent = state.mcb2State === 'ON' ? 'CÓ ĐIỆN 220V (CB1 + CB2 ON)' : 'CÓ ĐIỆN 220V (CB TỔNG ON)';
+      } else if (state.mcbState === 'TRIP') {
+        badge.className = 'absolute top-3 right-3 z-10 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border bg-amber-950/90 border-amber-500/60 text-amber-300 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        badgeText.textContent = 'ĐÃ NHẢY CB TỔNG (TRIP)';
+      } else {
+        badge.className = 'absolute top-3 right-3 z-10 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border bg-slate-800/90 border-slate-700 text-slate-400 flex items-center gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        badgeText.textContent = 'ĐANG CẮT ĐIỆN (OFF)';
+      }
+    }
+
+    function updateMeterLCD(isPowered, direction) {
+      const lcdBg = document.getElementById('meterLcdBg');
+      const lcdMain = document.getElementById('meterLcdMain');
+      const lcdUnit = document.getElementById('meterLcdUnit');
+      const lcdSub = document.getElementById('meterLcdSub');
+      const ledPwr = document.getElementById('ledPwr');
+      const ledRev = document.getElementById('ledRev');
+      const ledImp = document.getElementById('ledImp');
+
+      if (!isPowered) {
+        lcdBg.setAttribute('fill', '#475569');
+        lcdMain.setAttribute('opacity', '0.25');
+        lcdUnit.setAttribute('opacity', '0.25');
+        lcdSub.setAttribute('opacity', '0.25');
+        lcdSub.textContent = 'OFF';
+        ledPwr.setAttribute('fill', '#475569');
+        ledRev.setAttribute('fill', '#475569');
+        ledImp.setAttribute('fill', '#475569');
+        return;
+      }
+
+      lcdBg.setAttribute('fill', '#a7f3d0');
+      lcdMain.setAttribute('opacity', '1');
+      lcdUnit.setAttribute('opacity', '1');
+      lcdSub.setAttribute('opacity', '1');
+      lcdMain.textContent = state.kwh.toFixed(2).padStart(7, '0');
+
+      const analysis = state.lastAnalysis;
+      if (direction === -1) {
+        lcdSub.textContent = 'REV -1.0kW';
+        ledRev.setAttribute('fill', '#ef4444');
+      } else if (analysis && analysis.loadOn && direction === 1) {
+        lcdSub.textContent = '220V 4.5A';
+        ledRev.setAttribute('fill', '#475569');
+      } else {
+        lcdSub.textContent = '220V 0.0A';
+        ledRev.setAttribute('fill', '#475569');
+      }
+      ledPwr.setAttribute('fill', '#22c55e');
+    }
+
+    function updateLoadVisuals(isOn) {
+      const glow = document.getElementById('bulbGlowCircle');
+      const glass = document.getElementById('bulbGlass');
+      const filament = document.getElementById('bulbFilament');
+      const fan = document.getElementById('fanBlades');
+
+      if (isOn) {
+        glow.setAttribute('opacity', '1');
+        glass.setAttribute('fill', '#fef08a');
+        filament.setAttribute('stroke', '#f97316');
+        fan.setAttribute('class', 'fan-spinning');
+      } else {
+        glow.setAttribute('opacity', '0');
+        glass.setAttribute('fill', '#475569');
+        filament.setAttribute('stroke', '#94a3b8');
+        fan.setAttribute('class', '');
+      }
+    }
+
+    function updateDiagnostics(analysis) {
+      const pill = document.getElementById('diagStatusPill');
+      const box = document.getElementById('diagContent');
+      const title = document.getElementById('diagTitle');
+      const desc = document.getElementById('diagDesc');
+      const mU = document.getElementById('metricU');
+      const mI = document.getElementById('metricI');
+      const mP = document.getElementById('metricP');
+
+      if (!analysis) {
+        pill.textContent = 'Chờ đóng điện';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
+        box.className = 'p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/70';
+        title.textContent = 'Hệ thống đang ngắt điện';
+        title.className = 'text-sm font-bold text-white mb-1';
+        desc.textContent = 'Hãy nối dây từ CB Tổng qua Công tơ 1 pha, qua CB sau công tơ đến Tải tiêu thụ, sau đó đóng lần lượt CB Tổng → CB Tải để quan sát.';
+        mU.textContent = '0 V';
+        mI.textContent = '0.0 A';
+        mP.textContent = '0.0 kW';
+        mU.className = mI.className = mP.className = 'text-sm font-bold font-mono-lcd text-slate-300 mt-0.5';
+        return;
+      }
+
+      title.textContent = analysis.title;
+      desc.textContent = analysis.desc;
+      mU.textContent = `${analysis.U} V`;
+      mI.textContent = `${analysis.I.toFixed(1)} A`;
+      mP.textContent = `${analysis.P.toFixed(1)} kW`;
+
+      if (analysis.severity === 'success') {
+        pill.textContent = 'ĐẠT CHUẨN';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        box.className = 'p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40';
+        title.className = 'text-sm font-bold text-emerald-300 mb-1';
+        mU.className = mI.className = mP.className = 'text-sm font-bold font-mono-lcd text-emerald-400 mt-0.5';
+      } else if (analysis.severity === 'danger') {
+        pill.textContent = 'NGUY HIỂM';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/40';
+        box.className = 'p-3.5 rounded-xl bg-red-950/45 border border-red-500/50';
+        title.className = 'text-sm font-bold text-red-300 mb-1';
+        mU.className = mI.className = mP.className = 'text-sm font-bold font-mono-lcd text-red-400 mt-0.5';
+      } else if (analysis.severity === 'info') {
+        pill.textContent = 'CHỜ ĐÓNG TẢI';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        box.className = 'p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/40';
+        title.className = 'text-sm font-bold text-sky-300 mb-1';
+        mU.className = 'text-sm font-bold font-mono-lcd text-sky-400 mt-0.5';
+        mI.className = mP.className = 'text-sm font-bold font-mono-lcd text-slate-300 mt-0.5';
+      } else {
+        pill.textContent = 'LỖI ĐẤU NỐI';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        box.className = 'p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40';
+        title.className = 'text-sm font-bold text-amber-300 mb-1';
+        mU.className = mI.className = mP.className = 'text-sm font-bold font-mono-lcd text-amber-300 mt-0.5';
+      }
+    }
+
+    function hasStepWireWrongColor(step) {
+      if (!step.from || !step.to || !step.preferredColor) return false;
+      return state.wires.some(
+        w => ((w.from === step.from && w.to === step.to) || (w.from === step.to && w.to === step.from))
+          && w.color !== step.preferredColor
+      );
+    }
+
+    function isStepComplete(step) {
+      if (step.action === 'POWER_ON') {
+        return state.mcbState === 'ON' && state.mcb2State === 'ON' && state.lastAnalysis && state.lastAnalysis.status === 'CORRECT';
+      }
+      return state.wires.some(
+        w => ((w.from === step.from && w.to === step.to) || (w.from === step.to && w.to === step.from))
+          && (!step.preferredColor || w.color === step.preferredColor)
+      );
+    }
+
+    function getNextIncompleteGuideStep() {
+      return GUIDE_STEPS.find(s => !isStepComplete(s)) || null;
+    }
+
+    function renderGuideSteps() {
+      const container = document.getElementById('guideStepsList');
+      const progressText = document.getElementById('guideProgressText');
+      if (!container) return;
+
+      let completedCount = 0;
+      const nextStep = getNextIncompleteGuideStep();
+      container.innerHTML = '';
+
+      GUIDE_STEPS.forEach(step => {
+        const done = isStepComplete(step);
+        const wrongColor = !done && hasStepWireWrongColor(step);
+        if (done) completedCount++;
+        const isCurrent = nextStep && nextStep.id === step.id;
+
+        const item = document.createElement('div');
+        item.className = `p-2.5 rounded-xl border text-xs transition-all ${
+          done
+            ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
+            : wrongColor
+              ? 'bg-amber-950/40 border-amber-400/60 text-amber-100'
+              : isCurrent
+                ? 'bg-sky-950/50 border-sky-400/70 text-white shadow-sm'
+                : 'bg-slate-800/40 border-slate-800 text-slate-400'
+        }`;
+
+        const colorWarnHtml = wrongColor
+          ? `<div class="text-[10.5px] font-semibold text-amber-300 mt-1">⚠ Đúng cực nhưng sai màu dây — hãy gỡ và nối bằng dây ${step.preferredColor === 'red' ? 'Đỏ (L)' : 'Xanh (N)'}.</div>`
+          : '';
+
+        item.innerHTML = `
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 ${
+              done ? 'bg-emerald-500 text-slate-950' : wrongColor ? 'bg-amber-500 text-slate-950' : isCurrent ? 'bg-sky-500 text-slate-950' : 'bg-slate-700 text-slate-300'
+            }">
+              ${done ? '✓' : wrongColor ? '!' : step.id}
+            </span>
+            <div>
+              <div class="font-bold leading-snug">${step.title}</div>
+              <div class="text-[11px] opacity-80 mt-0.5 leading-snug">${step.desc}</div>
+              ${colorWarnHtml}
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      if (progressText) {
+        progressText.textContent = `${completedCount}/${GUIDE_STEPS.length} bước`;
+      }
+    }
+
+    function renderAll() {
+      updateMCBVisuals();
+      const analysis = state.mcbState === 'ON' ? state.lastAnalysis : null;
+      updateMeterLCD(analysis ? analysis.meterPowered : false, analysis ? analysis.meterDirection : 0);
+      updateLoadVisuals(analysis ? analysis.loadOn : false);
+      renderWires();
+      renderTerminals();
+      renderGuideSteps();
+    }
+
+    /**
+     * ============================================================================
+     * 8. MODES, X-RAY, SOUND, PRESETS & TOAST
+     * ============================================================================
+     */
+    function setMode(mode) {
+      state.mode = mode;
+      const btnG = document.getElementById('btnModeGuided');
+      const btnP = document.getElementById('btnModePractice');
+      const panG = document.getElementById('guidedPanel');
+      const panP = document.getElementById('practicePanel');
+
+      if (mode === 'guided') {
+        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow';
+        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        panG.classList.remove('hidden');
+        panP.classList.add('hidden');
+      } else {
+        btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-600 text-white shadow';
+        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        panP.classList.remove('hidden');
+        panG.classList.add('hidden');
+      }
+      playSound('click');
+      renderTerminals();
+    }
+
+    function toggleXray() {
+      state.xray = !state.xray;
+      const btn = document.getElementById('btnXray');
+      const meterXray = document.getElementById('meterXrayLayer');
+      const cb2Xray = document.getElementById('cb2XrayLayer');
+
+      if (state.xray) {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-sky-400 bg-sky-500/20 text-sky-300 transition-all flex items-center gap-1.5';
+        meterXray.setAttribute('opacity', '1');
+        cb2Xray.setAttribute('opacity', '1');
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5';
+        meterXray.setAttribute('opacity', '0');
+        cb2Xray.setAttribute('opacity', '0');
+      }
+      playSound('click');
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('btnSound');
+      const onIcon = document.getElementById('iconSoundOn');
+      const offIcon = document.getElementById('iconSoundOff');
+
+      if (state.soundEnabled) {
+        btn.classList.remove('text-slate-400');
+        btn.classList.add('text-emerald-400');
+        onIcon.classList.remove('hidden');
+        offIcon.classList.add('hidden');
+        playSound('click');
+      } else {
+        btn.classList.remove('text-emerald-400');
+        btn.classList.add('text-slate-400');
+        onIcon.classList.add('hidden');
+        offIcon.classList.remove('hidden');
+      }
+    }
+
+    function loadPreset(type) {
+      stopMeterLoop();
+      state.mcbState = 'OFF';
+      state.mcb2State = 'OFF';
+      state.toolMode = 'wire';
+      state.selectedTerminal = null;
+      state.highlightedWireId = null;
+      state.kwh = 0.00;
+      state.wires = [];
+      updateToolButtonsUI();
+
+      const add = (from, to, color) => {
+        state.wires.push({ id: wireIdCounter++, from, to, color });
+      };
+
+      if (type === 'correct') {
+        add('SRC_L', 'M1', 'red');
+        add('SRC_N', 'M3', 'blue');
+        add('M2', 'CB2_IN_L', 'red');
+        add('M4', 'CB2_IN_N', 'blue');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_N', 'blue');
+      } else if (type === 'short_upstream') {
+        add('SRC_L', 'M3', 'red');
+        add('SRC_N', 'M4', 'blue');
+        add('M2', 'CB2_IN_L', 'red');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_N', 'blue');
+      } else if (type === 'short_downstream') {
+        add('SRC_L', 'M1', 'red');
+        add('SRC_N', 'M3', 'blue');
+        add('M2', 'CB2_IN_L', 'red');
+        add('M4', 'CB2_IN_N', 'blue');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_L', 'blue'); // Short at Load terminal!
+      } else if (type === 'reverse') {
+        add('SRC_L', 'M2', 'red');
+        add('SRC_N', 'M3', 'blue');
+        add('M1', 'CB2_IN_L', 'red');
+        add('M4', 'CB2_IN_N', 'blue');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_N', 'blue');
+      } else if (type === 'swap_ln') {
+        add('SRC_L', 'M3', 'red');
+        add('SRC_N', 'M1', 'blue');
+        add('M4', 'CB2_IN_L', 'red');
+        add('M2', 'CB2_IN_N', 'blue');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_N', 'blue');
+      } else if (type === 'no_neutral') {
+        add('SRC_L', 'M1', 'red');
+        add('M2', 'CB2_IN_L', 'red');
+        add('SRC_N', 'CB2_IN_N', 'blue');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_N', 'blue');
+      } else if (type === 'bypass') {
+        add('SRC_L', 'M1', 'red');
+        add('SRC_N', 'M3', 'blue');
+        add('SRC_L', 'CB2_IN_L', 'red'); // Bypassed meter!
+        add('M4', 'CB2_IN_N', 'blue');
+        add('CB2_OUT_L', 'LOAD_L', 'red');
+        add('CB2_OUT_N', 'LOAD_N', 'blue');
+      }
+
+      // Auto-energize both breakers to demonstrate the scenario immediately
+      state.mcbState = 'ON';
+      state.mcb2State = 'ON';
+      evaluateLiveCircuit();
+    }
+
+    function hidePreviewWire() {
+      const pw = document.getElementById('previewWire');
+      if (pw) pw.setAttribute('opacity', '0');
+    }
+
+    /**
+     * ============================================================================
+     * 9. MOBILE ZOOM, PAN, FULLSCREEN & KEYBOARD ENGINE (FROM shared/js/canvas-zoom-pan.js)
+     * ============================================================================
+     */
+    const canvasView = window.SimCanvasView.createController({
+      view: state.view,
+      onSound: playSound,
+      onPointerMove: (e, svg) => {
+        if (!state.selectedTerminal) return;
+        const t = TERMINALS[state.selectedTerminal];
+        const pt = getSvgPoint(svg, e);
+        const pw = document.getElementById('previewWire');
+        pw.setAttribute('stroke', state.selectedColor === 'red' ? '#ef4444' : '#3b82f6');
+        pw.setAttribute('d', `M ${t.x} ${t.y} Q ${(t.x + pt.x) / 2} ${Math.max(t.y, pt.y) + 45}, ${pt.x} ${pt.y}`);
+        pw.setAttribute('opacity', '0.85');
+      },
+      onEscape: () => {
+        if (state.selectedTerminal) {
+          state.selectedTerminal = null;
+          hidePreviewWire();
+          renderTerminals();
+          return true;
+        }
+        if (state.toolMode === 'remove') {
+          state.toolMode = 'wire';
+          updateToolButtonsUI();
+          renderWires();
+          return true;
+        }
+        return false;
+      },
+      onEmptyClick: () => {
+        if (state.selectedTerminal) {
+          state.selectedTerminal = null;
+          hidePreviewWire();
+          renderTerminals();
+        }
+      }
+    });
+
+    function zoomBoard(delta, focalSvgX = null, focalSvgY = null) {
+      canvasView.zoomBoard(delta, focalSvgX, focalSvgY);
+    }
+
+    function resetBoardView() {
+      canvasView.resetBoardView();
+    }
+
+    function toggleFullscreen() {
+      state.isFullscreen = canvasView.toggleFullscreen();
+    }
+
+    /**
+     * ============================================================================
+     * 10. INITIALIZATION
+     * ============================================================================
+     */
+    window.onload = function () {
+      canvasView.bindEvents();
+      updateToolButtonsUI();
+      renderAll();
+      updateDiagnostics(null);
+    };
+  </script>
+</body>
+</html>
