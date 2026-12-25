@@ -2,13 +2,15 @@
 
 **Địa chỉ dùng thử trực tuyến:** https://duonglxit.github.io/mo_phong_cong_to/  
 **Kho mã nguồn GitHub:** https://github.com/duonglxit/mo_phong_cong_to  
-**Module hiện tại:** Trang chủ chọn bài (`index.html`) + Bài 01 công tơ 1 pha (`modules/meter-1p/index.html`, dùng chung `shared/`, không cần backend hay bước build)
+**Module hiện tại:** Trang chủ chọn bài (`index.html`) + Bài 01 công tơ 1 pha (`modules/meter-1p/index.html`) + Bài 05 biểu đồ Vector 3 pha (`modules/phasor-trainer/index.html`), dùng chung `shared/`, không cần backend hay bước build
 
 ## 1. Mục tiêu và phạm vi
 
-Dự án hướng đến xây dựng tập hợp các bài mô phỏng tương tác phục vụ đào tạo nghề điện. Ở giai đoạn hiện tại, dự án triển khai **một module demo đầu tiên** là bài thực hành đấu nối **công tơ điện tử 1 pha (220V AC - 50Hz)** theo sơ đồ chuẩn **1-3 vào, 2-4 ra**.
+Dự án hướng đến xây dựng tập hợp các bài mô phỏng tương tác phục vụ đào tạo nghề điện. Hiện tại, dự án đã triển khai **2 module công khai**:
+- **Bài 01:** thực hành đấu nối **công tơ điện tử 1 pha (220V AC - 50Hz)** theo sơ đồ chuẩn **1-3 vào, 2-4 ra** (lõi BFS).
+- **Bài 05:** phòng tập đọc **Biểu đồ Vector 3 pha (Phasor Diagram)** cho công tơ 3 pha 4 dây (lõi số phức Phasor thuần).
 
-Khi mở rộng về sau, dự án có thể bổ sung thêm các module khác như công tơ 3 pha trực tiếp, công tơ 3 pha gián tiếp qua TI/TU, aptomat chống giật (RCBO) hoặc các sơ đồ lưới hạ áp thường gặp trong đào tạo.
+Khi mở rộng về sau, dự án sẽ bổ sung thêm các module khác như công tơ 3 pha trực tiếp, công tơ 3 pha gián tiếp qua TI/TU, đứt dây trung tính tổng, thao tác PTT/RMU và aptomat chống giật (RCBO).
 
 ### Module demo hiện tại: Công tơ điện tử 1 pha
 
@@ -62,6 +64,13 @@ Hàm `analyzeCircuit()` xây dựng đồ thị gồm 12 cực đấu nối cùn
 - **Phím tắt bàn phím:** nhấn `Escape` để hủy chọn cực đang nối, tắt chế độ tháo dây hoặc thoát toàn màn hình.
 - **Âm thanh mô phỏng:** tổng hợp bằng Web Audio API (tiếng click nối dây, gạt aptomat, hoàn thành đúng, cảnh báo lỗi và tiếng ngắn mạch), có nút bật/tắt trên thanh tiêu đề.
 
+### 2.5. Bài 05 — Phòng tập đọc Biểu đồ Vector 3 pha (`modules/phasor-trainer/`)
+- **Lõi tính toán tách riêng (`shared/js/solvers/phasor.js`):** cung cấp các phép toán số phức thuần (không gọi DOM) và hàm `solveMeter3P4W()` tính toán `U, I, φ, P, Q, S, cosφ` từng pha và tổng, nhận diện thứ tự pha (`Thuận A-B-C`, `Nghịch A-C-B`, thiếu/trùng pha) và tỷ lệ sai số đo đếm.
+- **Biểu đồ SVG trực quan:** quy ước màu pha theo TCVN/EVN (Pha A: Vàng, Pha B: Xanh lá, Pha C: Đỏ, tách biệt với Trung tính N: Xanh dương); áp `U` vẽ nét liền đầu đặc, dòng `I` vẽ nét đứt đầu chữ V mở để không bị lẫn khi trùng góc; có cung góc `φ_k`, mũi tên `+ω (CCW)`, zoom/pan cảm ứng và toàn màn hình `100dvh`.
+- **Hai gốc tham chiếu:** `Gốc nguồn` (`U_A` nguồn ở 0° đỉnh 12 giờ) giúp thấy rõ dây nào bị hoán đổi, và `Gốc U_A đo` xoay theo cực `U_A` công tơ giống màn hình máy đo thực tế tại hiện trường.
+- **Chế độ Khám phá:** 14 tình huống mẫu (đúng chuẩn, tải dung kháng, đảo TI 1/2/3 pha, hoán đổi áp A–B / B–C, chéo dòng A–B, chéo vòng 120°, mất áp C, mất dòng A, ngược thứ tự pha A-C-B), thanh trượt góc `φ` từ `-60°` đến `+60°`, bảng chỉnh tay từng pha và bảng thông số tức thời.
+- **Chế độ Kiểm tra nhanh:** 10 câu hỏi ngẫu nhiên (30 giây/câu), biến thiên góc `φ` mỗi lượt, ẩn chỉ số `P, Q, cosφ` và sai số trước khi trả lời, hỗ trợ phím tắt `1–4` / `Enter`, đánh dấu gợi ý trực tiếp trên biểu đồ sau khi trả lời và tổng kết cuối bài.
+
 ## 3. Công nghệ sử dụng
 
 - **HTML5 / CSS3 / SVG:** toàn bộ tủ điện, thiết bị, dây dẫn, tia lửa và hiệu ứng dòng chảy được dựng bằng vector SVG sắc nét ở mọi mức phóng to.
@@ -79,7 +88,7 @@ Hàm `analyzeCircuit()` xây dựng đồ thị gồm 12 cực đấu nối cùn
 
 ### Định hướng mở rộng tiếp theo
 - **Bổ sung module mới:** phòng tập đọc biểu đồ Vector 3 pha, công tơ 3 pha trực tiếp, công tơ 3 pha gián tiếp qua biến dòng (TI) / biến áp (TU), đứt dây trung tính tổng, thao tác PTT/RMU và aptomat chống giật (RCBO).
-- **Mở rộng lõi tính toán:** bổ sung lõi số phức (Phasor / mạng nút) và máy trạng thái (FSM) trong `shared/js/solvers/` song song với `bfs.js` đã tách.
+- **Mở rộng lõi tính toán:** bổ sung lõi máy trạng thái (FSM) trong `shared/js/solvers/` song song với `bfs.js` và `phasor.js` đã tách.
 - **Hỗ trợ đánh giá học viên:** bổ sung chế độ chấm điểm hoặc xuất kết quả bài thực hành.
 - **Tách phạm vi bảo mật:** các bài nghiệp vụ KTGSMBĐ (Bài 02 & Bài 06) triển khai trên kho riêng / hạ tầng nội bộ có xác thực tài khoản.
 
@@ -94,9 +103,12 @@ mo_phong_cong_to/
 │       ├── audio-toast.js
 │       ├── svg-wiring.js
 │       ├── canvas-zoom-pan.js
-│       └── solvers/bfs.js
+│       └── solvers/
+│           ├── bfs.js                    # Lõi 1: Đồ thị liên thông BFS
+│           └── phasor.js                 # Lõi 2: Số phức / Phasor 3 pha
 ├── modules/
-│   └── meter-1p/index.html               # Bài 01: Đấu nối công tơ điện tử 1 pha
+│   ├── meter-1p/index.html               # Bài 01: Đấu nối công tơ điện tử 1 pha
+│   └── phasor-trainer/index.html         # Bài 05: Biểu đồ Vector 3 pha (Phasor)
 ├── docs/                                 # Tài liệu và đề xuất danh mục bài mô phỏng
 │   ├── MO_TA_DU_AN.md                    # Tài liệu mô tả chi tiết dự án (file này)
 │   ├── DE_XUAT_CONG_NGHE.md              # Định hướng công nghệ mục tiêu (React + TS + PWA/SCORM)

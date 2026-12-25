@@ -45,18 +45,18 @@
   <!-- ==================== MAIN ==================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
 
-    <!-- Featured Live Module -->
+    <!-- Featured Live Modules -->
     <section>
       <div class="flex items-center justify-between gap-2 mb-4">
         <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">
           Bài mô phỏng đang hoạt động
         </h2>
-        <span class="text-xs text-slate-400">1 / 10 bài công khai</span>
+        <span class="text-xs text-slate-400">2 / 10 bài công khai</span>
       </div>
 
-      <a href="./modules/meter-1p/index.html" class="group block bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-5 sm:p-6 shadow-xl transition-all">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-2 max-w-3xl">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <a href="./modules/meter-1p/index.html" class="group flex flex-col justify-between gap-4 bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-5 shadow-xl transition-all">
+          <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                 Bài 01 • Đang hoạt động
@@ -68,22 +68,51 @@
                 220V AC - 50Hz
               </span>
             </div>
-            <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+            <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">
               Đấu nối công tơ điện tử 1 pha chuẩn (1-3 vào, 2-4 ra)
             </h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Thực hành đấu nối từ CB Tổng qua công tơ 1 pha, CB sau công tơ đến tải tiêu thụ. Tích hợp phân tích 11 trạng thái mạch bằng đồ thị BFS, nhảy chọn lọc CB, chế độ X-Ray mạch trong, 7 bước hướng dẫn có kiểm tra màu dây, 7 tình huống mẫu và zoom/pan trên điện thoại.
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Thực hành đấu nối từ CB Tổng qua công tơ 1 pha, CB sau công tơ đến tải. Phân tích 11 trạng thái mạch bằng đồ thị BFS, nhảy chọn lọc CB, X-Ray mạch trong, 7 bước hướng dẫn và 7 tình huống mẫu.
             </p>
           </div>
 
-          <div class="shrink-0">
-            <span class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-emerald-600 group-hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all">
+          <div>
+            <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 group-hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all">
               Vào thực hành
               <span aria-hidden="true">→</span>
             </span>
           </div>
-        </div>
-      </a>
+        </a>
+
+        <a href="./modules/phasor-trainer/index.html" class="group flex flex-col justify-between gap-4 bg-gradient-to-br from-slate-900 to-slate-800/80 border-2 border-sky-500/40 hover:border-sky-400 rounded-2xl p-5 shadow-xl transition-all">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                Bài 05 • Mới
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                Đo đếm 3 pha
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                Lõi số phức Phasor
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-sky-300 transition-colors">
+              Phòng tập đọc Biểu đồ Vector 3 pha (Phasor Diagram)
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Nhận diện nhanh lỗi đảo cực tính TI, hoán đổi áp, chéo dòng, mất áp/mất dòng và ngược thứ tự pha qua biểu đồ Vector động. Gồm chế độ Khám phá (14 tình huống + chỉnh tay) và Kiểm tra nhanh 30 giây/câu.
+            </p>
+          </div>
+
+          <div>
+            <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 group-hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition-all">
+              Vào luyện tập
+              <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
+      </div>
     </section>
 
     <!-- Planned Modules Roadmap -->
@@ -102,16 +131,7 @@
       <!-- Group A: Metering -->
       <div>
         <h3 class="text-xs font-bold text-slate-300 mb-2.5">Nhóm A — Kỹ thuật Đo đếm</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-sky-300">Bài 05</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Cao (GĐ1)</span>
-            </div>
-            <div class="text-sm font-bold text-slate-100">Phòng tập đọc Biểu đồ Vector 3 pha</div>
-            <p class="text-xs text-slate-400 leading-relaxed">Nhận diện nhanh lỗi đấu áp/dòng, ngược TI và góc lệch pha qua biểu đồ Vector động.</p>
-          </div>
-
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold text-slate-400">Bài 03</span>

@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Đào Tạo Điện: Bài 05 — Biểu Đồ Vector 3 Pha</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/css/base.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all shrink-0" title="Quay lại danh mục bài mô phỏng">
+          ← Danh mục
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12V4m0 0l-2 2m2-2l2 2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l6.9 4m0 0l-.5-2.7m.5 2.7l-2.6.8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l-6.9 4m0 0l.5-2.7m-.5 2.7l2.6.8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">
+            Bài 05: Biểu Đồ Vector 3 Pha (Phasor Diagram)
+          </h1>
+          <p class="text-xs text-slate-400">
+            Công tơ 3 pha 4 dây • Pha A (Vàng), Pha B (Xanh lá), Pha C (Đỏ), N (Xanh dương)
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode & Utility Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-slate-800 p-1 rounded-xl flex items-center border border-slate-700">
+          <button id="btnModeExplore" onclick="setMode('explore')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow">
+            Khám phá
+          </button>
+          <button id="btnModeQuiz" onclick="setMode('quiz')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            Kiểm tra nhanh
+          </button>
+        </div>
+
+        <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-emerald-400 hover:bg-slate-700 transition-all flex items-center gap-1.5" title="Bật/tắt âm thanh mô phỏng">
+          <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification (No alert() used) -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-all duration-300 opacity-0 -translate-y-3 w-[92vw] max-w-md flex justify-center">
+    <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMsg">Thông báo</span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN: PHASOR DIAGRAM SVG & SUMMARY METRICS -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <div id="boardContainer" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+        <!-- Fullscreen Exit Bar -->
+        <div id="fullscreenBar" class="hidden px-3 py-2 bg-slate-950/95 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <span class="text-xs font-semibold text-slate-200">Biểu đồ Vector 3 pha — Chế độ toàn màn hình</span>
+          <button onclick="toggleFullscreen()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-white hover:bg-slate-700">
+            Thu gọn (Esc)
+          </button>
+        </div>
+
+        <!-- Diagram Toolbar -->
+        <div class="px-3 py-2.5 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="badgeSeqU" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Áp: Thuận (A-B-C)
+            </span>
+            <span id="badgeSeqI" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Dòng: Thuận (A-B-C)
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <!-- Reference toggle -->
+            <div id="refToggleWrap" class="bg-slate-900 p-0.5 rounded-lg border border-slate-700 flex items-center">
+              <button id="btnRefSource" onclick="setReferenceMode('source')" class="px-2 py-1 rounded-md text-[11px] font-semibold transition-all bg-sky-600 text-white" title="Cố định áp pha A của nguồn ở 0° (dễ thấy dây nào bị hoán đổi)">
+                Gốc nguồn
+              </button>
+              <button id="btnRefMeter" onclick="setReferenceMode('meterA')" class="px-2 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-400 hover:text-white" title="Xoay theo cực U_A công tơ đo được = 0° (giống màn hình máy đo thực tế)">
+                Gốc U_A đo
+              </button>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
+              <button onclick="zoomBoard(-0.3)" class="px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white" title="Thu nhỏ">−</button>
+              <button id="btnZoomReset" onclick="resetBoardView()" class="px-2 py-1 text-[11px] font-mono-lcd text-slate-300 hover:bg-slate-800 hover:text-white border-x border-slate-700" title="Đặt lại góc nhìn">100%</button>
+              <button onclick="zoomBoard(0.3)" class="px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white" title="Phóng to">+</button>
+            </div>
+
+            <button onclick="toggleFullscreen()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-1" title="Phóng toàn màn hình">
+              <span id="btnFullscreenText">Toàn màn hình</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SVG Phasor Canvas -->
+        <div class="relative bg-[#0b1220] flex items-center justify-center p-1 sm:p-2">
+          <svg id="simSvg" viewBox="0 0 600 540" class="w-full h-auto max-h-[560px] select-none touch-manipulation">
+            <defs>
+              <radialGradient id="bgRadial" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#132036" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#0b1220" stop-opacity="1" />
+              </radialGradient>
+              <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <rect x="0" y="0" width="600" height="540" fill="url(#bgRadial)" />
+
+            <!-- Static Polar Grid (drawn once by JS) -->
+            <g id="gridLayer"></g>
+
+            <!-- Highlight clue ring in quiz review -->
+            <g id="clueLayer"></g>
+
+            <!-- Phase angle arcs between U_k and I_k -->
+            <g id="arcsLayer"></g>
+
+            <!-- Dynamic U and I vectors -->
+            <g id="vectorsLayer"></g>
+
+            <!-- Center pivot -->
+            <circle cx="300" cy="272" r="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2" />
+
+            <!-- Missing phase pills bar -->
+            <g id="missingBarLayer"></g>
+
+            <!-- Rotation & Reference note inside SVG -->
+            <text x="14" y="24" fill="#94a3b8" font-size="11" font-weight="600" id="svgRefLabel">
+              Gốc chuẩn: Áp nguồn pha A = 0° (đỉnh 12 giờ)
+            </text>
+            <g transform="translate(505, 58)">
+              <path d="M 38 -8 A 32 32 0 0 0 -10 -24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+              <polygon points="-10,-24 -2,-28 -3,-17" fill="#38bdf8" opacity="0.85" />
+              <text x="16" y="-26" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">+ω (CCW)</text>
+              <text x="16" y="-12" fill="#94a3b8" font-size="9.5" text-anchor="middle">I trễ quay thuận KĐH</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Legend Bar -->
+        <div class="px-3 py-2 bg-slate-950/80 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="inline-flex items-center gap-1.5 text-slate-200 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>Pha A (Vàng)
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-200 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>Pha B (Xanh lá)
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-200 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Pha C (Đỏ)
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-400">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>N (Xanh dương)
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-slate-300">
+            <span class="inline-flex items-center gap-1">
+              <span class="inline-block w-5 h-1 bg-slate-200 rounded"></span>Áp U
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="inline-block w-5 border-t-2 border-dashed border-slate-200"></span>Dòng I
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Live Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">Tổng công suất P</div>
+          <div id="metricP" class="text-base sm:text-lg font-bold font-mono-lcd text-emerald-400 mt-0.5">--</div>
+          <div id="metricPSub" class="text-[10px] text-slate-500 mt-0.5">Thực tế: --</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">Phản kháng Q</div>
+          <div id="metricQ" class="text-base sm:text-lg font-bold font-mono-lcd text-sky-400 mt-0.5">--</div>
+          <div id="metricQSub" class="text-[10px] text-slate-500 mt-0.5">--</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">Hệ số cosφ tb</div>
+          <div id="metricCosPhi" class="text-base sm:text-lg font-bold font-mono-lcd text-slate-100 mt-0.5">--</div>
+          <div id="metricPhiSub" class="text-[10px] text-slate-500 mt-0.5">--</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">Sai số đo đếm</div>
+          <div id="metricError" class="text-base sm:text-lg font-bold font-mono-lcd text-emerald-400 mt-0.5">--</div>
+          <div id="metricErrorSub" class="text-[10px] text-slate-500 mt-0.5">So với tải cân bằng</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: EXPLORE CONTROLS OR QUIZ PANEL -->
+    <aside class="lg:col-span-5 flex flex-col gap-3">
+
+      <!-- ============ EXPLORE PANEL ============ -->
+      <div id="panelExplore" class="flex flex-col gap-3">
+
+        <!-- Live Diagnosis Card -->
+        <div id="diagCard" class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-start gap-2.5">
+            <span id="diagIcon" class="text-xl leading-none mt-0.5">✅</span>
+            <div class="min-w-0 flex-1">
+              <div id="diagTitle" class="text-sm font-bold text-emerald-300">Đúng đấu nối — Thứ tự pha thuận A-B-C</div>
+              <p id="diagSummary" class="text-xs text-slate-300 leading-relaxed mt-1"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario Presets -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Tình huống mẫu</h2>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input id="chkShowArcs" type="checkbox" checked onchange="toggleShowArcs(this.checked)" class="rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-0" />
+              <span>Hiện cung góc φ</span>
+            </label>
+          </div>
+          <div id="presetButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Load Angle & Manual Overrides -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Điều chỉnh tải & đấu nối</h2>
+            <button onclick="resetToStandard()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700">
+              Đặt lại chuẩn
+            </button>
+          </div>
+
+          <!-- Phi Slider -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-300">Góc lệch pha tải (φ)</span>
+              <span id="phiSliderLabel" class="font-mono-lcd font-bold text-amber-300">+30° (Cảm, cosφ 0.87)</span>
+            </div>
+            <input id="phiSlider" type="range" min="-60" max="60" step="1" value="30" oninput="onPhiSlider(this.value)" class="w-full accent-sky-500 cursor-pointer" />
+            <div class="grid grid-cols-4 gap-1 mt-2">
+              <button onclick="setPhi(-35)" class="py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-sky-300 hover:bg-slate-700">−35° Dung</button>
+              <button onclick="setPhi(0)" class="py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700">0° Trở</button>
+              <button onclick="setPhi(30)" class="py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-amber-300 hover:bg-slate-700">+30° Cảm</button>
+              <button onclick="setPhi(60)" class="py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-orange-300 hover:bg-slate-700">+60° Cảm</button>
+            </div>
+          </div>
+
+          <!-- Source sequence selector -->
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-300">Thứ tự pha lưới nguồn:</span>
+            <div class="bg-slate-950/70 border border-slate-700 rounded-lg p-0.5 flex items-center">
+              <button id="btnSrcABC" onclick="setSourceSeq('ABC')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white">Thuận A-B-C</button>
+              <button id="btnSrcACB" onclick="setSourceSeq('ACB')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white">Nghịch A-C-B</button>
+            </div>
+          </div>
+
+          <!-- Per-phase manual override table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="text-[11px] text-slate-400 border-b border-slate-800">
+                  <th class="text-left py-1.5 pr-2">Phần tử</th>
+                  <th class="text-left py-1.5 px-1">Áp vào</th>
+                  <th class="text-left py-1.5 px-1">Dòng vào</th>
+                  <th class="text-center py-1.5 pl-1">Cực tính TI</th>
+                </tr>
+              </thead>
+              <tbody id="overrideRows"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Gợi ý: thử đổi cực tính TI pha B sang <strong class="text-rose-300">Đảo (S2–S1)</strong> để kiểm chứng khi tải 3 pha cân bằng, tổng công suất đo được giảm còn 1/3 (thất thoát 66,7%).
+          </p>
+        </div>
+
+        <!-- Per-Phase Measurement Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
+            Thông số từng pha (U = 220V, I = 5A chuẩn)
+          </h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] font-mono-lcd border-collapse">
+              <thead>
+                <tr class="text-slate-400 border-b border-slate-800 font-sans">
+                  <th class="text-left py-1.5 pr-1">Pha</th>
+                  <th class="text-right py-1.5 px-1">U (∠°)</th>
+                  <th class="text-right py-1.5 px-1">I (∠°)</th>
+                  <th class="text-right py-1.5 px-1">φ</th>
+                  <th class="text-right py-1.5 px-1">P (W)</th>
+                  <th class="text-right py-1.5 pl-1">Q (var)</th>
+                </tr>
+              </thead>
+              <tbody id="telemetryRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ QUIZ PANEL ============ -->
+      <div id="panelQuiz" class="hidden flex flex-col gap-3">
+        <!-- Active Quiz View -->
+        <div id="quizActiveCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5 shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="quizProgressBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                Câu 1 / 10
+              </span>
+              <span id="quizScoreBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Điểm: 0
+              </span>
+            </div>
+            <span id="quizStreakBadge" class="text-[11px] font-semibold text-amber-300">
+              Chuỗi đúng: 0
+            </span>
+          </div>
+
+          <!-- 30s Timer Bar -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Thời gian còn lại</span>
+              <div class="flex items-center gap-2">
+                <button id="btnQuizPause" onclick="toggleQuizPause()" class="text-[11px] font-semibold text-slate-300 hover:text-white px-2 py-0.5 rounded border border-slate-700 bg-slate-800">
+                  Tạm dừng
+                </button>
+                <span id="quizTimerText" class="font-mono-lcd font-bold text-emerald-400">30s</span>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="quizTimerBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Question Prompt -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <p class="text-sm font-semibold text-slate-100 leading-snug">
+              Quan sát biểu đồ Vector 3 pha bên trái. Nhận định nào mô tả ĐÚNG tình trạng của mạch đo?
+            </p>
+            <p class="text-[11px] text-slate-400">
+              Gốc tham chiếu: <strong class="text-slate-200">U_A nguồn = 0° (đỉnh 12 giờ)</strong> • Chiều quay +ω ngược chiều kim đồng hồ • Phím tắt <kbd class="px-1 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">1–4</kbd>.
+            </p>
+          </div>
+
+          <!-- 4 Options -->
+          <div id="quizOptions" class="flex flex-col gap-2"></div>
+
+          <!-- Feedback Box (shown after answer or timeout) -->
+          <div id="quizFeedback" class="hidden rounded-xl p-3 border text-xs leading-relaxed"></div>
+
+          <!-- Action Row -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button onclick="startQuizSession()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700">
+              Làm lại bộ mới
+            </button>
+            <button id="btnQuizNext" onclick="nextQuizQuestion()" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Summary View -->
+        <div id="quizSummaryCard" class="hidden bg-slate-900 border border-sky-500/40 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <div class="text-center space-y-1">
+            <div class="text-3xl" id="summaryEmoji">🏆</div>
+            <h2 class="text-lg font-bold text-white">Hoàn thành bài kiểm tra nhanh!</h2>
+            <p class="text-xs text-slate-400">Tổng hợp kết quả đọc biểu đồ Vector 3 pha</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Số câu đúng</div>
+              <div id="summaryScore" class="text-lg font-bold font-mono-lcd text-emerald-400 mt-0.5">0/10</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Tỷ lệ chính xác</div>
+              <div id="summaryPct" class="text-lg font-bold font-mono-lcd text-sky-400 mt-0.5">0%</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">TB mỗi câu</div>
+              <div id="summaryTime" class="text-lg font-bold font-mono-lcd text-amber-300 mt-0.5">0s</div>
+            </div>
+          </div>
+
+          <div id="summaryMissedWrap" class="hidden bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-amber-300">Các tình huống nên xem lại:</div>
+            <ul id="summaryMissedList" class="text-xs text-slate-300 list-disc pl-4 space-y-1"></ul>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="startQuizSession()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20">
+              Thi lại bộ 10 câu mới
+            </button>
+            <button onclick="setMode('explore')" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700">
+              Về chế độ Khám phá
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-3.5 text-center text-xs text-slate-500 mt-auto">
+    Bài 05 • Mô Phỏng Đào Tạo Điện • Lõi tính toán số phức tách riêng tại <code class="text-slate-400">shared/js/solvers/phasor.js</code>
+  </footer>
+
+  <!-- Classic scripts (works offline via file:// and on GitHub Pages) -->
+  <script src="../../shared/js/solvers/phasor.js"></script>
+  <script src="../../shared/js/audio-toast.js"></script>
+  <script src="../../shared/js/svg-wiring.js"></script>
+  <script src="../../shared/js/canvas-zoom-pan.js"></script>
+
+  <script>
+    'use strict';
+
+    const P = window.SimPhasor;
+
+    // Quy ước màu TCVN/EVN: A = Vàng, B = Xanh lá (khác xanh dương của N), C = Đỏ
+    const PHASE_META = {
+      A: { label: 'Pha A', color: '#facc15', softBg: 'rgba(250, 204, 21, 0.14)', textClass: 'text-yellow-300', dotClass: 'bg-yellow-400' },
+      B: { label: 'Pha B', color: '#22c55e', softBg: 'rgba(34, 197, 94, 0.14)', textClass: 'text-green-400', dotClass: 'bg-green-500' },
+      C: { label: 'Pha C', color: '#ef4444', softBg: 'rgba(239, 68, 68, 0.14)', textClass: 'text-red-400', dotClass: 'bg-red-500' }
+    };
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const CX = 300;
+    const CY = 272;
+    const R_U = 176;
+    const R_I = 116;
+
+    // Cấu hình các tình huống mẫu (data-driven để dễ tái sử dụng / mở rộng)
+    const SCENARIOS = [
+      {
+        id: 'normal',
+        name: 'Đấu đúng chuẩn (tải cảm)',
+        short: 'Đấu đúng chuẩn',
+        group: 'normal',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        note: 'Ba cặp U–I đồng pha chuẩn, I trễ U 30° (tải cảm kháng).'
+      },
+      {
+        id: 'capacitive',
+        name: 'Đúng đấu nối — Tải dung kháng',
+        short: 'Tải dung kháng (−35°)',
+        group: 'normal',
+        phiDeg: -35,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        note: 'Dòng I vượt trước áp U (Q âm), thường gặp khi bù dư tụ bù.'
+      },
+      {
+        id: 'rev_ti_b',
+        name: 'Đảo cực tính TI pha B (S1/S2)',
+        short: 'Đảo TI pha B',
+        group: 'ti',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: -1, C: 1 },
+        cluePhases: ['B'],
+        note: 'I_B quay ngược 180° đối diện U_B → P_B âm. Khi tải cân bằng, P_đo còn 1/3 (thất thoát 66,7%).'
+      },
+      {
+        id: 'rev_ti_a',
+        name: 'Đảo cực tính TI pha A (S1/S2)',
+        short: 'Đảo TI pha A',
+        group: 'ti',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: -1, B: 1, C: 1 },
+        cluePhases: ['A'],
+        note: 'I_A quay ngược 180° so với U_A → P_A âm. Tải cân bằng chỉ đo còn 1/3 P_thực.'
+      },
+      {
+        id: 'rev_ti_c',
+        name: 'Đảo cực tính TI pha C (S1/S2)',
+        short: 'Đảo TI pha C',
+        group: 'ti',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: -1 },
+        cluePhases: ['C'],
+        note: 'I_C quay ngược 180° so với U_C → P_C âm. Tải cân bằng chỉ đo còn 1/3 P_thực.'
+      },
+      {
+        id: 'rev_ti_ab',
+        name: 'Đảo cực tính TI cả 2 pha A & B',
+        short: 'Đảo TI pha A & B',
+        group: 'ti',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: -1, B: -1, C: 1 },
+        cluePhases: ['A', 'B'],
+        note: 'Hai pha A và B đều cho công suất âm nên P_đo = -1/3 P_thực (đo ngược chiều).'
+      },
+      {
+        id: 'rev_all_ti',
+        name: 'Đảo cả 3 TI (phát ngược 180°)',
+        short: 'Đảo cả 3 TI',
+        group: 'ti',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: -1, B: -1, C: -1 },
+        cluePhases: ['A', 'B', 'C'],
+        note: 'Cả 3 dòng điện đều quay ngược 180° so với áp tương ứng → P_đo = -P_thực.'
+      },
+      {
+        id: 'swap_u_ab',
+        name: 'Hoán đổi dây áp pha A – B',
+        short: 'Hoán đổi áp A–B',
+        group: 'swap',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'B', B: 'A', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['A', 'B'],
+        note: 'U_A và U_B đổi chỗ cho nhau (thứ tự áp thành nghịch A-C-B) trong khi dòng giữ nguyên → P_đo ≈ 0 W.'
+      },
+      {
+        id: 'swap_u_bc',
+        name: 'Hoán đổi dây áp pha B – C',
+        short: 'Hoán đổi áp B–C',
+        group: 'swap',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'C', C: 'B' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['B', 'C'],
+        note: 'U_B và U_C đổi chỗ cho nhau trong khi I_B, I_C giữ nguyên → P_đo ≈ 0 W.'
+      },
+      {
+        id: 'swap_i_ab',
+        name: 'Chéo dây dòng pha A – B',
+        short: 'Chéo dòng A–B',
+        group: 'swap',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'B', B: 'A', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['A', 'B'],
+        note: 'Mạch áp vẫn thuận A-B-C, nhưng I_A và I_B bị đổi chỗ (thứ tự dòng nghịch) → P_đo ≈ 0 W.'
+      },
+      {
+        id: 'shift_i_cycle',
+        name: 'Chéo vòng mạch dòng (A←B, B←C, C←A)',
+        short: 'Chéo vòng dòng 120°',
+        group: 'swap',
+        phiDeg: 25,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'B', B: 'C', C: 'A' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['A', 'B', 'C'],
+        note: 'Cả 3 dòng điện bị dịch vòng 120° so với áp tương ứng nên góc lệch φ_k lớn bất thường.'
+      },
+      {
+        id: 'miss_u_c',
+        name: 'Mất điện áp pha C (hở áp C)',
+        short: 'Mất áp pha C',
+        group: 'missing',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: '0' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['C'],
+        note: 'Không có vector U_C (đứt cầu chì TU / tuột dây áp C) → mất 1/3 sản lượng (33,3%).'
+      },
+      {
+        id: 'miss_i_a',
+        name: 'Mất dòng điện pha A (hở/nối tắt TI)',
+        short: 'Mất dòng pha A',
+        group: 'missing',
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: '0', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['A'],
+        note: 'Không có vector I_A (nối tắt thứ cấp TI hoặc hở mạch dòng A) → mất 1/3 sản lượng (33,3%).'
+      },
+      {
+        id: 'rev_seq_acb',
+        name: 'Ngược thứ tự pha nguồn (A-C-B)',
+        short: 'Ngược thứ tự A-C-B',
+        group: 'seq',
+        phiDeg: 30,
+        sourceSequence: 'ACB',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 },
+        cluePhases: ['B', 'C'],
+        note: 'Cả áp và dòng đều quay ngược thứ tự A-C-B, nhưng từng cặp U–I vẫn khớp pha nên P_đo = 100% P_thực.'
+      }
+    ];
+
+    // Ngân hàng câu hỏi kiểm tra nhanh (mỗi câu có phiRange riêng để không học vẹt hình)
+    const QUIZ_BANK = [
+      { scenarioId: 'normal', label: 'Đấu đúng chuẩn, tải cảm kháng (I trễ U)', phiRange: [22, 48] },
+      { scenarioId: 'capacitive', label: 'Đấu đúng chuẩn, tải dung kháng (I sớm pha hơn U)', phiRange: [-48, -22] },
+      { scenarioId: 'rev_ti_a', label: 'Đảo cực tính TI pha A (S1/S2)', phiRange: [15, 40] },
+      { scenarioId: 'rev_ti_b', label: 'Đảo cực tính TI pha B (S1/S2)', phiRange: [15, 40] },
+      { scenarioId: 'rev_ti_c', label: 'Đảo cực tính TI pha C (S1/S2)', phiRange: [15, 40] },
+      { scenarioId: 'rev_ti_ab', label: 'Đảo cực tính TI cả hai pha A và B', phiRange: [15, 40] },
+      { scenarioId: 'rev_all_ti', label: 'Đảo cực tính cả 3 TI (phát ngược 180°)', phiRange: [15, 40] },
+      { scenarioId: 'swap_u_ab', label: 'Hoán đổi dây áp pha A – B (dòng đúng)', phiRange: [15, 40] },
+      { scenarioId: 'swap_u_bc', label: 'Hoán đổi dây áp pha B – C (dòng đúng)', phiRange: [15, 40] },
+      { scenarioId: 'swap_i_ab', label: 'Chéo dây dòng pha A – B (áp đúng)', phiRange: [15, 40] },
+      { scenarioId: 'shift_i_cycle', label: 'Chéo vòng mạch dòng 120° (A←B, B←C, C←A)', phiRange: [10, 35] },
+      { scenarioId: 'miss_u_c', label: 'Mất điện áp pha C (U_C = 0V)', phiRange: [15, 40] },
+      { scenarioId: 'miss_i_a', label: 'Mất dòng điện pha A (I_A = 0A)', phiRange: [15, 40] },
+      { scenarioId: 'rev_seq_acb', label: 'Ngược thứ tự pha nguồn A-C-B (P vẫn đủ 100%)', phiRange: [18, 42] }
+    ];
+
+    const QUIZ_TOTAL = 10;
+    const QUIZ_SECONDS = 30;
+
+    // ---------- Trạng thái ứng dụng ----------
+    const state = {
+      mode: 'explore', // 'explore' | 'quiz'
+      soundEnabled: true,
+      showArcs: true,
+      referenceMode: 'source', // 'source' | 'meterA'
+      activePresetId: 'normal',
+      config: {
+        uBase: 220,
+        iBase: 5,
+        phiDeg: 30,
+        sourceSequence: 'ABC',
+        voltageMap: { A: 'A', B: 'B', C: 'C' },
+        currentMap: { A: 'A', B: 'B', C: 'C' },
+        currentPolarity: { A: 1, B: 1, C: 1 }
+      },
+      view: { baseW: 600, baseH: 540, x: 0, y: 0, w: 600, h: 540, zoom: 1 },
+      cluePhases: [],
+      quiz: {
+        questions: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        paused: false,
+        timeLeft: QUIZ_SECONDS,
+        timerId: null,
+        totalElapsed: 0,
+        missed: []
+      }
+    };
+
+    const playSound = window.SimAudioToast.createSoundPlayer(() => state.soundEnabled);
+    const showToast = window.SimAudioToast.createToast();
+
+    // ---------- Helper tạo phần tử SVG ----------
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    // Chuyển góc mặt phẳng phức chuẩn (CCW từ +X) sang tọa độ SVG (Y hướng xuống)
+    function polarToSvg(degMath, r) {
+      const rad = degMath * (Math.PI / 180);
+      return {
+        x: CX + r * Math.cos(rad),
+        y: CY - r * Math.sin(rad)
+      };
+    }
+
+    function fmtNum(val, decimals = 1) {
+      const r = P.roundVal(val, decimals);
+      return r.toLocaleString('vi-VN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    // ---------- Vẽ lưới tọa độ cực tĩnh (gọi 1 lần) ----------
+    function buildPolarGrid() {
+      const g = document.getElementById('gridLayer');
+      g.innerHTML = '';
+
+      // Đường tròn biên độ
+      const rings = [
+        { r: R_U, dash: '', stroke: '#334155', w: 1.5, label: 'U = 220V', lx: CX + 6, ly: CY - R_U - 6 },
+        { r: R_I, dash: '5 5', stroke: '#334155', w: 1.2, label: 'I = 5A', lx: CX + 6, ly: CY - R_I - 5 },
+        { r: R_I * 0.5, dash: '3 6', stroke: '#1e293b', w: 1, label: '' }
+      ];
+      rings.forEach(ring => {
+        const c = svgEl('circle', {
+          cx: CX, cy: CY, r: ring.r,
+          fill: 'none', stroke: ring.stroke, 'stroke-width': ring.w
+        });
+        if (ring.dash) c.setAttribute('stroke-dasharray', ring.dash);
+        g.appendChild(c);
+      });
+
+      // Các đường kính/nan hoa mỗi 30° (theo góc đồng hồ trễ 0° ở đỉnh 12h)
+      for (let meterDeg = 0; meterDeg < 360; meterDeg += 30) {
+        const mathDeg = 90 - meterDeg;
+        const isMajor = meterDeg % 120 === 0;
+        const isAxis = meterDeg % 90 === 0;
+        const end = polarToSvg(mathDeg, R_U + (isAxis ? 10 : 4));
+
+        g.appendChild(svgEl('line', {
+          x1: CX, y1: CY, x2: end.x, y2: end.y,
+          stroke: isMajor ? '#475569' : '#1e293b',
+          'stroke-width': isMajor ? 1.3 : 0.9,
+          'stroke-dasharray': isMajor ? '' : '3 5'
+        }));
+
+        const lp = polarToSvg(mathDeg, R_U + 25);
+        const lbl = svgEl('text', {
+          x: lp.x, y: lp.y + 4,
+          'text-anchor': 'middle',
+          fill: isMajor ? '#cbd5e1' : '#64748b',
+          'font-size': isMajor ? 12 : 10,
+          'font-weight': isMajor ? 700 : 500,
+          'font-family': 'JetBrains Mono, monospace'
+        });
+        lbl.textContent = `${meterDeg}°`;
+        g.appendChild(lbl);
+      }
+
+      // Nhãn vòng biên độ đặt ở góc trên-trái để không bao giờ va chạm mũi tên
+      g.appendChild(svgEl('text', {
+        x: 14, y: 42,
+        fill: '#64748b', 'font-size': 10, 'font-weight': 600
+      })).textContent = 'Vòng liền ngoài: U = 220V';
+      g.appendChild(svgEl('text', {
+        x: 14, y: 56,
+        fill: '#64748b', 'font-size': 10, 'font-weight': 600
+      })).textContent = 'Vòng đứt giữa: I = 5A';
+    }
+
+    // ---------- Vẽ cung góc lệch pha φ_k ----------
+    function drawAngleArc(parent, uDegMath, iDegMath, radius, color, labelText, isReverse) {
+      const diff = P.normDeg180(uDegMath - iDegMath); // >0 => I trễ (CW), <0 => I sớm (CCW)
+      if (Math.abs(diff) < 1.5) return;
+
+      const start = polarToSvg(uDegMath, radius);
+      const end = polarToSvg(iDegMath, radius);
+      // Trong SVG, sweepFlag = 1 là thuận kim đồng hồ (chiều trễ)
+      const sweepFlag = diff > 0 ? 1 : 0;
+      const d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${radius} ${radius} 0 0 ${sweepFlag} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+
+      // Nếu gần ngược 180°, vẽ cung nét đứt cảnh báo nổi bật
+      const path = svgEl('path', {
+        d,
+        fill: 'none',
+        stroke: isReverse ? '#fb7185' : color,
+        'stroke-width': isReverse ? 2.4 : 1.8,
+        opacity: isReverse ? 0.9 : 0.72
+      });
+      if (isReverse) path.setAttribute('stroke-dasharray', '4 3');
+      parent.appendChild(path);
+
+      // Đặt nhãn góc ở đường phân giác cung
+      const midDeg = uDegMath - diff / 2;
+      const lp = polarToSvg(midDeg, radius + 14);
+      const bg = svgEl('rect', {
+        x: lp.x - 19, y: lp.y - 8,
+        width: 38, height: 15, rx: 4,
+        fill: '#0f172a', 'fill-opacity': 0.9,
+        stroke: isReverse ? '#fb7185' : color,
+        'stroke-opacity': 0.65, 'stroke-width': 1
+      });
+      const txt = svgEl('text', {
+        x: lp.x, y: lp.y + 3,
+        'text-anchor': 'middle',
+        fill: isReverse ? '#fda4af' : color,
+        'font-size': 9.5, 'font-weight': 700,
+        'font-family': 'JetBrains Mono, monospace'
+      });
+      txt.textContent = labelText;
+      parent.appendChild(bg);
+      parent.appendChild(txt);
+    }
+
+    // ---------- Vẽ một mũi tên vector (U: tam giác đặc, I: đầu chữ V/chevron nét đứt) ----------
+    function drawVector(parent, degMath, r, color, kind, labelText, labelOffset = 0, isClue = false) {
+      const tip = polarToSvg(degMath, r);
+      const rad = degMath * (Math.PI / 180);
+      const ux = Math.cos(rad);
+      const uy = -Math.sin(rad);
+      const px = -uy;
+      const py = ux;
+
+      if (kind === 'U') {
+        const headLen = 15;
+        const headW = 6.5;
+        const shaftEnd = { x: tip.x - ux * (headLen - 2), y: tip.y - uy * (headLen - 2) };
+
+        if (isClue) {
+          parent.appendChild(svgEl('line', {
+            x1: CX, y1: CY, x2: shaftEnd.x, y2: shaftEnd.y,
+            stroke: '#38bdf8', 'stroke-width': 11, 'stroke-linecap': 'round', opacity: 0.3
+          }));
+        }
+
+        parent.appendChild(svgEl('line', {
+          x1: CX, y1: CY, x2: shaftEnd.x, y2: shaftEnd.y,
+          stroke: '#0f172a', 'stroke-width': 7.2, 'stroke-linecap': 'round', opacity: 0.8
+        }));
+        parent.appendChild(svgEl('line', {
+          x1: CX, y1: CY, x2: shaftEnd.x, y2: shaftEnd.y,
+          stroke: color, 'stroke-width': 4.6, 'stroke-linecap': 'round'
+        }));
+
+        const p1 = `${tip.x.toFixed(1)},${tip.y.toFixed(1)}`;
+        const p2 = `${(tip.x - ux * headLen + px * headW).toFixed(1)},${(tip.y - uy * headLen + py * headW).toFixed(1)}`;
+        const p3 = `${(tip.x - ux * headLen - px * headW).toFixed(1)},${(tip.y - uy * headLen - py * headW).toFixed(1)}`;
+        parent.appendChild(svgEl('polygon', { points: `${p1} ${p2} ${p3}`, fill: color, stroke: '#0f172a', 'stroke-width': 1 }));
+      } else {
+        const headLen = 12;
+        const headW = 7;
+
+        if (isClue) {
+          parent.appendChild(svgEl('line', {
+            x1: CX, y1: CY, x2: tip.x, y2: tip.y,
+            stroke: '#fb7185', 'stroke-width': 10, 'stroke-linecap': 'round', opacity: 0.32
+          }));
+        }
+
+        // Bóng nền tối để vẫn thấy rõ khi I trùng góc với U
+        parent.appendChild(svgEl('line', {
+          x1: CX, y1: CY, x2: tip.x, y2: tip.y,
+          stroke: '#0b1220', 'stroke-width': 6.4, 'stroke-linecap': 'round', opacity: 0.9
+        }));
+        parent.appendChild(svgEl('line', {
+          x1: CX, y1: CY, x2: tip.x, y2: tip.y,
+          stroke: color, 'stroke-width': 3.2,
+          'stroke-dasharray': '9 4.5', 'stroke-linecap': 'round'
+        }));
+
+        // Đầu mũi tên kiểu chữ V mở (phân biệt ngay với đầu đặc của U)
+        const left = { x: tip.x - ux * headLen + px * headW, y: tip.y - uy * headLen + py * headW };
+        const right = { x: tip.x - ux * headLen - px * headW, y: tip.y - uy * headLen - py * headW };
+        parent.appendChild(svgEl('polyline', {
+          points: `${left.x.toFixed(1)},${left.y.toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${right.x.toFixed(1)},${right.y.toFixed(1)}`,
+          fill: 'none', stroke: '#0b1220', 'stroke-width': 5.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+        }));
+        parent.appendChild(svgEl('polyline', {
+          points: `${left.x.toFixed(1)},${left.y.toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${right.x.toFixed(1)},${right.y.toFixed(1)}`,
+          fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+        }));
+      }
+
+      // Nhãn vector có nền mờ tránh chồng đè
+      const lx = tip.x + ux * (kind === 'U' ? 18 : 16) + px * labelOffset;
+      const ly = tip.y + uy * (kind === 'U' ? 18 : 16) + py * labelOffset;
+      const boxW = Math.max(28, labelText.length * 7.8 + 10);
+
+      parent.appendChild(svgEl('rect', {
+        x: lx - boxW / 2, y: ly - 10,
+        width: boxW, height: 19, rx: 5,
+        fill: '#0f172a', 'fill-opacity': 0.92,
+        stroke: color, 'stroke-width': 1.2, 'stroke-opacity': 0.8
+      }));
+      const txt = svgEl('text', {
+        x: lx, y: ly + 4,
+        'text-anchor': 'middle',
+        fill: color,
+        'font-size': 11,
+        'font-weight': 800,
+        'font-family': 'Inter, sans-serif'
+      });
+      txt.textContent = labelText;
+      parent.appendChild(txt);
+    }
+
+    // ---------- Tính độ lệch tránh trùng nhãn khi 2 vector gần nhau ----------
+    function computeLabelOffsets(items) {
+      const offsets = {};
+      for (let i = 0; i < items.length; i++) {
+        offsets[items[i].id] = 0;
+      }
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i];
+          const b = items[j];
+          if (a.kind !== b.kind) continue;
+          const d = Math.abs(P.normDeg180(a.deg - b.deg));
+          if (d < 16) {
+            offsets[a.id] -= 15;
+            offsets[b.id] += 15;
+          }
+        }
+      }
+      return offsets;
+    }
+
+    // ---------- Render toàn bộ hệ thống ----------
+    function renderAll() {
+      const refMode = state.mode === 'quiz' ? 'source' : state.referenceMode;
+      const res = P.solveMeter3P4W({ ...state.config, referenceMode: refMode });
+
+      renderPhasorSvg(res);
+      renderSeqBadges(res);
+      renderMetrics(res);
+
+      if (state.mode === 'explore') {
+        renderDiagnostics(res);
+        renderTelemetryTable(res);
+      }
+    }
+
+    function renderPhasorSvg(res) {
+      const arcsLayer = document.getElementById('arcsLayer');
+      const vecLayer = document.getElementById('vectorsLayer');
+      const clueLayer = document.getElementById('clueLayer');
+      const missingLayer = document.getElementById('missingBarLayer');
+      arcsLayer.innerHTML = '';
+      vecLayer.innerHTML = '';
+      clueLayer.innerHTML = '';
+      missingLayer.innerHTML = '';
+
+      document.getElementById('svgRefLabel').textContent = res.referenceNote;
+
+      const phases = ['A', 'B', 'C'];
+      const clueSet = new Set(state.cluePhases || []);
+      const activeItems = [];
+      const missingTags = [];
+
+      phases.forEach(ph => {
+        const d = res.phases[ph];
+        if (d.uMag > 0.1) activeItems.push({ id: `U_${ph}`, kind: 'U', ph, deg: d.uDegMath, mag: d.uMag });
+        else missingTags.push({ ph, text: `Mất U_${ph} (0V)` });
+
+        if (d.iMag > 0.1) activeItems.push({ id: `I_${ph}`, kind: 'I', ph, deg: d.iDegMath, mag: d.iMag });
+        else missingTags.push({ ph, text: `Mất I_${ph} (0A)` });
+      });
+
+      // Vẽ cung góc lệch pha (trong chế độ quiz chỉ vẽ khi bật hoặc đã trả lời)
+      const shouldDrawArcs = state.showArcs && (state.mode === 'explore' || state.quiz.answered);
+      if (shouldDrawArcs) {
+        const arcRadii = { A: 58, B: 68, C: 78 };
+        phases.forEach(ph => {
+          const d = res.phases[ph];
+          if (d.uMag > 0.1 && d.iMag > 0.1 && d.phiDeg !== null) {
+            const isRev = Math.abs(d.phiDeg) > 105;
+            const phiRounded = P.roundVal(d.phiDeg, 0);
+            const lbl = `${phiRounded > 0 ? '+' : ''}${phiRounded}°`;
+            drawAngleArc(arcsLayer, d.uDegMath, d.iDegMath, arcRadii[ph], PHASE_META[ph].color, lbl, isRev);
+          }
+        });
+      }
+
+      // Vẽ vòng highlight gợi ý sau khi trả lời câu hỏi quiz
+      if (state.mode === 'quiz' && state.quiz.answered && clueSet.size > 0) {
+        clueLayer.appendChild(svgEl('circle', {
+          cx: CX, cy: CY, r: R_U + 4,
+          fill: 'none', stroke: '#38bdf8', 'stroke-width': 2,
+          'stroke-dasharray': '8 6', opacity: 0.45
+        }));
+      }
+
+      const offsets = computeLabelOffsets(activeItems);
+
+      // Vẽ U trước rồi vẽ I lên trên để không bị che khuất khi trùng góc
+      phases.forEach(ph => {
+        const d = res.phases[ph];
+        if (d.uMag > 0.1) {
+          const isClue = state.mode === 'quiz' && state.quiz.answered && clueSet.has(ph);
+          drawVector(vecLayer, d.uDegMath, R_U, PHASE_META[ph].color, 'U', `U${ph}`, offsets[`U_${ph}`], isClue);
+        }
+      });
+
+      phases.forEach(ph => {
+        const d = res.phases[ph];
+        if (d.iMag > 0.1) {
+          const isClue = state.mode === 'quiz' && state.quiz.answered && clueSet.has(ph);
+          drawVector(vecLayer, d.iDegMath, R_I, PHASE_META[ph].color, 'I', `I${ph}`, offsets[`I_${ph}`], isClue);
+        }
+      });
+
+      // Hiển thị nhãn pha bị mất ở cạnh dưới SVG
+      if (missingTags.length > 0) {
+        const pillW = 112;
+        const gap = 8;
+        const totalW = missingTags.length * pillW + (missingTags.length - 1) * gap;
+        const startX = CX - totalW / 2;
+        missingTags.forEach((tag, idx) => {
+          const x = startX + idx * (pillW + gap);
+          const y = 506;
+          missingLayer.appendChild(svgEl('rect', {
+            x, y, width: pillW, height: 24, rx: 12,
+            fill: 'rgba(127, 29, 29, 0.85)',
+            stroke: PHASE_META[tag.ph].color, 'stroke-width': 1.4
+          }));
+          const t = svgEl('text', {
+            x: x + pillW / 2, y: y + 16,
+            'text-anchor': 'middle',
+            fill: '#fecaca', 'font-size': 11, 'font-weight': 700
+          });
+          t.textContent = tag.text;
+          missingLayer.appendChild(t);
+        });
+      }
+    }
+
+    function renderSeqBadges(res) {
+      const uEl = document.getElementById('badgeSeqU');
+      const iEl = document.getElementById('badgeSeqI');
+
+      const applyBadge = (el, prefix, code, lbl) => {
+        if (state.mode === 'quiz' && !state.quiz.answered) {
+          el.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+          el.textContent = `${prefix}: ? (tự quan sát)`;
+          return;
+        }
+        if (code === 'POSITIVE') {
+          el.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else if (code === 'NEGATIVE') {
+          el.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        } else {
+          el.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        }
+        el.textContent = `${prefix}: ${lbl}`;
+      };
+
+      applyBadge(uEl, 'Áp', res.sequences.voltage, res.sequences.voltageLabel);
+      applyBadge(iEl, 'Dòng', res.sequences.current, res.sequences.currentLabel);
+    }
+
+    function renderMetrics(res) {
+      const mP = document.getElementById('metricP');
+      const mPSub = document.getElementById('metricPSub');
+      const mQ = document.getElementById('metricQ');
+      const mQSub = document.getElementById('metricQSub');
+      const mCos = document.getElementById('metricCosPhi');
+      const mPhiSub = document.getElementById('metricPhiSub');
+      const mErr = document.getElementById('metricError');
+      const mErrSub = document.getElementById('metricErrorSub');
+
+      if (state.mode === 'quiz' && !state.quiz.answered) {
+        mP.className = 'text-base sm:text-lg font-bold font-mono-lcd text-slate-500 mt-0.5';
+        mP.textContent = '??? W';
+        mPSub.textContent = 'Ẩn khi làm bài';
+        mQ.className = 'text-base sm:text-lg font-bold font-mono-lcd text-slate-500 mt-0.5';
+        mQ.textContent = '??? var';
+        mQSub.textContent = 'Ẩn khi làm bài';
+        mCos.className = 'text-base sm:text-lg font-bold font-mono-lcd text-slate-500 mt-0.5';
+        mCos.textContent = '?.??';
+        mPhiSub.textContent = 'Trả lời để xem';
+        mErr.className = 'text-base sm:text-lg font-bold font-mono-lcd text-slate-500 mt-0.5';
+        mErr.textContent = '??.?%';
+        mErrSub.textContent = 'Ẩn khi làm bài';
+        return;
+      }
+
+      const t = res.totals;
+      const errR = P.roundVal(t.errorPct, 1);
+
+      mP.textContent = `${fmtNum(t.p, 0)} W`;
+      mP.className = 'text-base sm:text-lg font-bold font-mono-lcd mt-0.5 ' +
+        (t.p < -1 ? 'text-rose-400' : (errR < -1 ? 'text-amber-300' : 'text-emerald-400'));
+      mPSub.textContent = `Thực tế: ${fmtNum(t.pTrue, 0)} W`;
+
+      mQ.textContent = `${fmtNum(t.q, 0)} var`;
+      mQ.className = 'text-base sm:text-lg font-bold font-mono-lcd mt-0.5 ' +
+        (t.q < -5 ? 'text-indigo-300' : 'text-sky-400');
+      mQSub.textContent = Math.abs(t.q) < 10 ? 'Gần như thuần trở' : (t.q > 0 ? 'Nhận Q (cảm kháng)' : 'Phát Q (dung kháng)');
+
+      mCos.textContent = fmtNum(t.cosPhi, 2);
+      mCos.className = 'text-base sm:text-lg font-bold font-mono-lcd mt-0.5 ' +
+        (t.cosPhi < 0 ? 'text-rose-400' : (t.cosPhi < 0.8 ? 'text-amber-300' : 'text-slate-100'));
+      mPhiSub.textContent = t.phiDeg !== null ? `φ tổng ≈ ${fmtNum(t.phiDeg, 1)}°` : 'Không xác định';
+
+      mErr.textContent = `${errR > 0 ? '+' : ''}${fmtNum(errR, 1)}%`;
+      mErr.className = 'text-base sm:text-lg font-bold font-mono-lcd mt-0.5 ' +
+        (Math.abs(errR) <= 0.5 ? 'text-emerald-400' : (errR < -30 ? 'text-rose-400' : 'text-amber-300'));
+      const capPct = P.roundVal(t.captureRatio * 100, 1);
+      mErrSub.textContent = `Ghi nhận ${fmtNum(capPct, 1)}% P thực`;
+    }
+
+    function renderDiagnostics(res) {
+      const d = res.diagnostics;
+      const card = document.getElementById('diagCard');
+      const icon = document.getElementById('diagIcon');
+      const title = document.getElementById('diagTitle');
+      const summary = document.getElementById('diagSummary');
+
+      const preset = SCENARIOS.find(s => s.id === state.activePresetId);
+      const extraNote = preset && preset.note && preset.group !== 'normal' ? ` ${preset.note}` : '';
+
+      if (d.severity === 'ok') {
+        card.className = 'bg-emerald-950/35 border border-emerald-500/40 rounded-2xl p-4 shadow-lg';
+        icon.textContent = '✅';
+        title.className = 'text-sm font-bold text-emerald-300';
+      } else if (d.severity === 'info') {
+        card.className = 'bg-sky-950/40 border border-sky-500/40 rounded-2xl p-4 shadow-lg';
+        icon.textContent = 'ℹ️';
+        title.className = 'text-sm font-bold text-sky-300';
+      } else if (d.severity === 'warning') {
+        card.className = 'bg-amber-950/40 border border-amber-500/45 rounded-2xl p-4 shadow-lg';
+        icon.textContent = '⚠️';
+        title.className = 'text-sm font-bold text-amber-300';
+      } else {
+        card.className = 'bg-rose-950/45 border border-rose-500/50 rounded-2xl p-4 shadow-lg';
+        icon.textContent = '🚨';
+        title.className = 'text-sm font-bold text-rose-300';
+      }
+
+      title.textContent = d.title;
+      summary.textContent = d.summary + (preset && !d.summary.includes(preset.note) ? extraNote : '');
+    }
+
+    function renderTelemetryTable(res) {
+      const tbody = document.getElementById('telemetryRows');
+      const fmtDeg = (deg) => `${((Math.round(deg) % 360) + 360) % 360}°`;
+      const rows = ['A', 'B', 'C'].map(ph => {
+        const d = res.phases[ph];
+        const m = PHASE_META[ph];
+        const uStr = d.uMag > 0.1 ? `${fmtNum(d.uMag, 0)}V ∠${fmtDeg(d.uDegMeter)}` : '0V';
+        const iStr = d.iMag > 0.1 ? `${fmtNum(d.iMag, 1)}A ∠${fmtDeg(d.iDegMeter)}` : '0A';
+        const phiStr = d.phiDeg !== null ? `${d.phiDeg > 0 ? '+' : ''}${fmtNum(d.phiDeg, 0)}°` : '--';
+        const pColor = d.p < -1 ? 'text-rose-400 font-bold' : (d.p < 1 ? 'text-slate-500' : 'text-emerald-300');
+        const qColor = d.q < -1 ? 'text-indigo-300' : 'text-sky-300';
+
+        return `
+          <tr class="border-b border-slate-800/70">
+            <td class="py-1.5 pr-1 font-sans font-bold ${m.textClass}">
+              <span class="inline-block w-2 h-2 rounded-full ${m.dotClass} mr-1"></span>${ph}
+            </td>
+            <td class="text-right py-1.5 px-1 text-slate-200">${uStr}</td>
+            <td class="text-right py-1.5 px-1 text-slate-200">${iStr}</td>
+            <td class="text-right py-1.5 px-1 text-amber-200">${phiStr}</td>
+            <td class="text-right py-1.5 px-1 ${pColor}">${fmtNum(d.p, 0)}</td>
+            <td class="text-right py-1.5 pl-1 ${qColor}">${fmtNum(d.q, 0)}</td>
+          </tr>`;
+      }).join('');
+
+      const t = res.totals;
+      tbody.innerHTML = rows + `
+        <tr class="bg-slate-950/70 font-bold border-b border-slate-800">
+          <td colspan="4" class="py-1.5 pr-1 font-sans text-slate-200">Tổng công tơ đo</td>
+          <td class="text-right py-1.5 px-1 ${t.p < -1 ? 'text-rose-400' : 'text-emerald-300'}">${fmtNum(t.p, 0)}</td>
+          <td class="text-right py-1.5 pl-1 text-sky-300">${fmtNum(t.q, 0)}</td>
+        </tr>
+        <tr class="text-slate-400">
+          <td colspan="4" class="py-1.5 pr-1 font-sans">Tải thực tế (cân bằng)</td>
+          <td class="text-right py-1.5 px-1">${fmtNum(t.pTrue, 0)}</td>
+          <td class="text-right py-1.5 pl-1">${fmtNum(t.qTrue, 0)}</td>
+        </tr>`;
+    }
+
+    function renderPresetButtons() {
+      const container = document.getElementById('presetButtons');
+      container.innerHTML = SCENARIOS.map(sc => {
+        const isActive = state.activePresetId === sc.id;
+        let cls = 'px-2.5 py-2 rounded-xl text-left text-[11px] font-semibold border transition-all ';
+        if (isActive) {
+          cls += 'bg-sky-600/25 border-sky-400 text-sky-200 shadow-sm';
+        } else {
+          cls += 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white';
+        }
+        return `<button onclick="applyPreset('${sc.id}')" class="${cls}">${sc.short}</button>`;
+      }).join('');
+    }
+
+    function renderOverrideControls() {
+      const tbody = document.getElementById('overrideRows');
+      const srcOpts = [
+        { v: 'A', t: 'Pha A' },
+        { v: 'B', t: 'Pha B' },
+        { v: 'C', t: 'Pha C' },
+        { v: '0', t: 'Mất (0)' }
+      ];
+
+      tbody.innerHTML = ['A', 'B', 'C'].map(ph => {
+        const m = PHASE_META[ph];
+        const vSel = srcOpts.map(o => `<option value="${o.v}" ${state.config.voltageMap[ph] === o.v ? 'selected' : ''}>${o.t}</option>`).join('');
+        const iSel = srcOpts.map(o => `<option value="${o.v}" ${state.config.currentMap[ph] === o.v ? 'selected' : ''}>${o.t}</option>`).join('');
+        const pol = state.config.currentPolarity[ph];
+        const polBtn = pol === 1
+          ? `<button onclick="togglePolarity('${ph}')" class="w-full py-1 px-2 rounded-lg text-[11px] font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25">Thuận (S1–S2)</button>`
+          : `<button onclick="togglePolarity('${ph}')" class="w-full py-1 px-2 rounded-lg text-[11px] font-semibold bg-rose-500/20 border border-rose-500/45 text-rose-300 hover:bg-rose-500/30">Đảo (S2–S1)</button>`;
+
+        return `
+          <tr class="border-b border-slate-800/60">
+            <td class="py-1.5 pr-2 font-bold ${m.textClass}">
+              <span class="inline-block w-2 h-2 rounded-full ${m.dotClass} mr-1"></span>${ph}
+            </td>
+            <td class="py-1.5 px-1">
+              <select onchange="setVoltageMap('${ph}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-slate-200 focus:border-sky-500 outline-none">${vSel}</select>
+            </td>
+            <td class="py-1.5 px-1">
+              <select onchange="setCurrentMap('${ph}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-slate-200 focus:border-sky-500 outline-none">${iSel}</select>
+            </td>
+            <td class="py-1.5 pl-1">${polBtn}</td>
+          </tr>`;
+      }).join('');
+
+      // Cập nhật nút thứ tự nguồn
+      const abcBtn = document.getElementById('btnSrcABC');
+      const acbBtn = document.getElementById('btnSrcACB');
+      if (state.config.sourceSequence === 'ABC') {
+        abcBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white';
+        acbBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white';
+      } else {
+        abcBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white';
+        acbBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-600 text-white';
+      }
+
+      updatePhiLabel();
+    }
+
+    function updatePhiLabel() {
+      const phi = state.config.phiDeg;
+      const cos = Math.cos(phi * Math.PI / 180);
+      const kind = Math.abs(phi) < 2 ? 'Thuần trở' : (phi > 0 ? 'Cảm' : 'Dung');
+      document.getElementById('phiSlider').value = phi;
+      document.getElementById('phiSliderLabel').textContent =
+        `${phi > 0 ? '+' : ''}${phi}° (${kind}, cosφ ${fmtNum(cos, 2)})`;
+    }
+
+    // ---------- Điều khiển chế độ Khám phá ----------
+    function applyPreset(id) {
+      const sc = SCENARIOS.find(s => s.id === id);
+      if (!sc) return;
+      state.activePresetId = sc.id;
+      state.config.phiDeg = sc.phiDeg;
+      state.config.sourceSequence = sc.sourceSequence;
+      state.config.voltageMap = { ...sc.voltageMap };
+      state.config.currentMap = { ...sc.currentMap };
+      state.config.currentPolarity = { ...sc.currentPolarity };
+      playSound('click');
+      renderPresetButtons();
+      renderOverrideControls();
+      renderAll();
+    }
+
+    function resetToStandard() {
+      applyPreset('normal');
+      showToast('Đã đặt lại về sơ đồ đấu đúng chuẩn 3 pha 4 dây.', 'info', 2200);
+    }
+
+    function setVoltageMap(ph, val) {
+      state.activePresetId = null;
+      state.config.voltageMap[ph] = val;
+      playSound('click');
+      renderPresetButtons();
+      renderAll();
+    }
+
+    function setCurrentMap(ph, val) {
+      state.activePresetId = null;
+      state.config.currentMap[ph] = val;
+      playSound('click');
+      renderPresetButtons();
+      renderAll();
+    }
+
+    function togglePolarity(ph) {
+      state.activePresetId = null;
+      state.config.currentPolarity[ph] = state.config.currentPolarity[ph] === 1 ? -1 : 1;
+      playSound('switch');
+      renderPresetButtons();
+      renderOverrideControls();
+      renderAll();
+    }
+
+    function setSourceSeq(seq) {
+      state.activePresetId = null;
+      state.config.sourceSequence = seq;
+      playSound('switch');
+      renderPresetButtons();
+      renderOverrideControls();
+      renderAll();
+    }
+
+    function onPhiSlider(val) {
+      state.config.phiDeg = Number(val);
+      updatePhiLabel();
+      renderAll();
+    }
+
+    function setPhi(val) {
+      state.config.phiDeg = Number(val);
+      playSound('click');
+      updatePhiLabel();
+      renderAll();
+    }
+
+    function toggleShowArcs(checked) {
+      state.showArcs = !!checked;
+      playSound('click');
+      renderAll();
+    }
+
+    function setReferenceMode(mode) {
+      state.referenceMode = mode === 'meterA' ? 'meterA' : 'source';
+      const srcBtn = document.getElementById('btnRefSource');
+      const mtrBtn = document.getElementById('btnRefMeter');
+      if (state.referenceMode === 'source') {
+        srcBtn.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition-all bg-sky-600 text-white';
+        mtrBtn.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-400 hover:text-white';
+      } else {
+        srcBtn.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-400 hover:text-white';
+        mtrBtn.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition-all bg-sky-600 text-white';
+      }
+      playSound('click');
+      renderAll();
+    }
+
+    // ---------- Chuyển chế độ Khám phá / Kiểm tra nhanh ----------
+    function setMode(mode) {
+      state.mode = mode === 'quiz' ? 'quiz' : 'explore';
+      stopQuizTimer();
+
+      const btnE = document.getElementById('btnModeExplore');
+      const btnQ = document.getElementById('btnModeQuiz');
+      const panelE = document.getElementById('panelExplore');
+      const panelQ = document.getElementById('panelQuiz');
+      const refWrap = document.getElementById('refToggleWrap');
+
+      if (state.mode === 'explore') {
+        btnE.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow';
+        btnQ.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        panelE.classList.remove('hidden');
+        panelQ.classList.add('hidden');
+        refWrap.classList.remove('opacity-40', 'pointer-events-none');
+        state.cluePhases = [];
+        applyPreset(state.activePresetId || 'normal');
+      } else {
+        btnE.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnQ.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-600 text-white shadow';
+        panelE.classList.add('hidden');
+        panelQ.classList.remove('hidden');
+        refWrap.classList.add('opacity-40', 'pointer-events-none');
+        startQuizSession();
+      }
+      playSound('click');
+    }
+
+    // ---------- Logic Kiểm tra nhanh (30s / câu) ----------
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function stopQuizTimer() {
+      if (state.quiz.timerId) {
+        clearInterval(state.quiz.timerId);
+        state.quiz.timerId = null;
+      }
+    }
+
+    function startQuizSession() {
+      stopQuizTimer();
+      const pool = shuffle(QUIZ_BANK).slice(0, QUIZ_TOTAL);
+      state.quiz = {
+        questions: pool.map(item => {
+          const distractors = shuffle(QUIZ_BANK.filter(x => x.scenarioId !== item.scenarioId)).slice(0, 3);
+          const options = shuffle([item, ...distractors]).map(o => ({
+            scenarioId: o.scenarioId,
+            label: o.label
+          }));
+          const [minP, maxP] = item.phiRange;
+          const phiDeg = Math.round(minP + Math.random() * (maxP - minP));
+          return { ...item, options, phiDeg };
+        }),
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        paused: false,
+        timeLeft: QUIZ_SECONDS,
+        timerId: null,
+        totalElapsed: 0,
+        missed: []
+      };
+
+      document.getElementById('quizActiveCard').classList.remove('hidden');
+      document.getElementById('quizSummaryCard').classList.add('hidden');
+      loadCurrentQuizQuestion();
+    }
+
+    function loadCurrentQuizQuestion() {
+      stopQuizTimer();
+      const q = state.quiz.questions[state.quiz.index];
+      const sc = SCENARIOS.find(s => s.id === q.scenarioId);
+
+      state.quiz.answered = false;
+      state.quiz.paused = false;
+      state.quiz.timeLeft = QUIZ_SECONDS;
+      state.cluePhases = sc.cluePhases || [];
+
+      state.config.phiDeg = q.phiDeg;
+      state.config.sourceSequence = sc.sourceSequence;
+      state.config.voltageMap = { ...sc.voltageMap };
+      state.config.currentMap = { ...sc.currentMap };
+      state.config.currentPolarity = { ...sc.currentPolarity };
+
+      document.getElementById('quizProgressBadge').textContent = `Câu ${state.quiz.index + 1} / ${QUIZ_TOTAL}`;
+      document.getElementById('quizScoreBadge').textContent = `Điểm: ${state.quiz.score}`;
+      document.getElementById('quizStreakBadge').textContent = `Chuỗi đúng: ${state.quiz.streak}`;
+      document.getElementById('btnQuizPause').textContent = 'Tạm dừng';
+      document.getElementById('btnQuizPause').classList.remove('hidden');
+      document.getElementById('btnQuizNext').classList.add('hidden');
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.add('hidden');
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = q.options.map((opt, idx) => `
+        <button data-opt-idx="${idx}" onclick="submitQuizAnswer(${idx})" class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-medium border border-slate-700 bg-slate-950/70 text-slate-200 hover:border-sky-400 hover:bg-slate-800/80 transition-all flex items-start gap-2.5">
+          <span class="shrink-0 w-5 h-5 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold flex items-center justify-center text-slate-300">${idx + 1}</span>
+          <span class="leading-snug">${opt.label}</span>
+        </button>`).join('');
+
+      updateTimerUI();
+      renderAll();
+
+      state.quiz.timerId = setInterval(() => {
+        if (state.quiz.paused || state.quiz.answered) return;
+        state.quiz.timeLeft = Math.max(0, state.quiz.timeLeft - 1);
+        updateTimerUI();
+        if (state.quiz.timeLeft <= 0) {
+          handleQuizTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const t = state.quiz.timeLeft;
+      const pct = (t / QUIZ_SECONDS) * 100;
+      const txt = document.getElementById('quizTimerText');
+      const bar = document.getElementById('quizTimerBar');
+      txt.textContent = `${t}s`;
+      bar.style.width = `${pct}%`;
+
+      if (t <= 5) {
+        txt.className = 'font-mono-lcd font-bold text-rose-400';
+        bar.className = 'h-full bg-rose-500 transition-all duration-200';
+      } else if (t <= 10) {
+        txt.className = 'font-mono-lcd font-bold text-amber-300';
+        bar.className = 'h-full bg-amber-500 transition-all duration-200';
+      } else {
+        txt.className = 'font-mono-lcd font-bold text-emerald-400';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-200';
+      }
+    }
+
+    function toggleQuizPause() {
+      if (state.quiz.answered) return;
+      state.quiz.paused = !state.quiz.paused;
+      document.getElementById('btnQuizPause').textContent = state.quiz.paused ? 'Tiếp tục' : 'Tạm dừng';
+      playSound('click');
+    }
+
+    function submitQuizAnswer(optIdx) {
+      if (state.mode !== 'quiz' || state.quiz.answered) return;
+      const q = state.quiz.questions[state.quiz.index];
+      const chosen = q.options[optIdx];
+      if (!chosen) return;
+
+      stopQuizTimer();
+      state.quiz.answered = true;
+      state.quiz.totalElapsed += (QUIZ_SECONDS - state.quiz.timeLeft);
+
+      const isCorrect = chosen.scenarioId === q.scenarioId;
+      const sc = SCENARIOS.find(s => s.id === q.scenarioId);
+
+      if (isCorrect) {
+        state.quiz.score += 1;
+        state.quiz.streak += 1;
+        playSound('success');
+      } else {
+        state.quiz.streak = 0;
+        state.quiz.missed.push(sc.name);
+        playSound('warn');
+      }
+
+      highlightQuizResult(q, optIdx, isCorrect, false, sc);
+      renderAll();
+    }
+
+    function handleQuizTimeout() {
+      stopQuizTimer();
+      state.quiz.answered = true;
+      state.quiz.streak = 0;
+      state.quiz.totalElapsed += QUIZ_SECONDS;
+      const q = state.quiz.questions[state.quiz.index];
+      const sc = SCENARIOS.find(s => s.id === q.scenarioId);
+      state.quiz.missed.push(`${sc.name} (hết giờ)`);
+      playSound('warn');
+      showToast('Đã hết 30 giây cho câu hỏi này.', 'warning', 2400);
+      highlightQuizResult(q, -1, false, true, sc);
+      renderAll();
+    }
+
+    function highlightQuizResult(q, chosenIdx, isCorrect, isTimeout, sc) {
+      document.querySelectorAll('.quiz-opt').forEach((btn, idx) => {
+        btn.disabled = true;
+        const opt = q.options[idx];
+        if (opt.scenarioId === q.scenarioId) {
+          btn.className = 'quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold border-2 border-emerald-500 bg-emerald-950/50 text-emerald-200 flex items-start gap-2.5';
+        } else if (idx === chosenIdx) {
+          btn.className = 'quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold border-2 border-rose-500 bg-rose-950/50 text-rose-200 flex items-start gap-2.5';
+        } else {
+          btn.className = 'quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] border border-slate-800 bg-slate-950/40 text-slate-500 flex items-start gap-2.5';
+        }
+      });
+
+      document.getElementById('quizScoreBadge').textContent = `Điểm: ${state.quiz.score}`;
+      document.getElementById('quizStreakBadge').textContent = `Chuỗi đúng: ${state.quiz.streak}`;
+      document.getElementById('btnQuizPause').classList.add('hidden');
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'rounded-xl p-3 border border-emerald-500/40 bg-emerald-950/40 text-emerald-100 text-xs leading-relaxed';
+        fb.innerHTML = `<strong class="text-emerald-300">✅ Chính xác!</strong> ${sc.note}`;
+      } else if (isTimeout) {
+        fb.className = 'rounded-xl p-3 border border-amber-500/40 bg-amber-950/40 text-amber-100 text-xs leading-relaxed';
+        fb.innerHTML = `<strong class="text-amber-300">⏱️ Hết giờ!</strong> Đáp án đúng: <strong>${q.label}</strong>. ${sc.note}`;
+      } else {
+        fb.className = 'rounded-xl p-3 border border-rose-500/40 bg-rose-950/40 text-rose-100 text-xs leading-relaxed';
+        fb.innerHTML = `<strong class="text-rose-300">❌ Chưa đúng.</strong> Đáp án đúng: <strong>${q.label}</strong>. ${sc.note}`;
+      }
+
+      const nextBtn = document.getElementById('btnQuizNext');
+      nextBtn.textContent = state.quiz.index + 1 >= QUIZ_TOTAL ? 'Xem kết quả →' : 'Câu tiếp theo →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (state.quiz.index + 1 >= QUIZ_TOTAL) {
+        showQuizSummary();
+      } else {
+        state.quiz.index += 1;
+        playSound('click');
+        loadCurrentQuizQuestion();
+      }
+    }
+
+    function showQuizSummary() {
+      stopQuizTimer();
+      document.getElementById('quizActiveCard').classList.add('hidden');
+      document.getElementById('quizSummaryCard').classList.remove('hidden');
+
+      const pct = Math.round((state.quiz.score / QUIZ_TOTAL) * 100);
+      const avgTime = Math.round(state.quiz.totalElapsed / QUIZ_TOTAL);
+      document.getElementById('summaryScore').textContent = `${state.quiz.score}/${QUIZ_TOTAL}`;
+      document.getElementById('summaryPct').textContent = `${pct}%`;
+      document.getElementById('summaryTime').textContent = `${avgTime}s`;
+      document.getElementById('summaryEmoji').textContent = pct >= 80 ? '🏆' : (pct >= 50 ? '👍' : '📘');
+
+      const missedWrap = document.getElementById('summaryMissedWrap');
+      const missedList = document.getElementById('summaryMissedList');
+      if (state.quiz.missed.length > 0) {
+        missedWrap.classList.remove('hidden');
+        missedList.innerHTML = state.quiz.missed.map(item => `<li>${item}</li>`).join('');
+      } else {
+        missedWrap.classList.add('hidden');
+      }
+      playSound('success');
+    }
+
+    // ---------- Âm thanh ----------
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('iconSoundOn').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', state.soundEnabled);
+      document.getElementById('btnSound').className =
+        'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 transition-all flex items-center gap-1.5 ' +
+        (state.soundEnabled ? 'text-emerald-400' : 'text-slate-500');
+      if (state.soundEnabled) playSound('click');
+    }
+
+    // ---------- Zoom / Pan / Toàn màn hình (tái sử dụng SimCanvasView) ----------
+    const canvasView = window.SimCanvasView.createController({
+      view: state.view,
+      onSound: playSound
+    });
+
+    function zoomBoard(delta) { canvasView.zoomBoard(delta); }
+    function resetBoardView() { canvasView.resetBoardView(); }
+    function toggleFullscreen() { canvasView.toggleFullscreen(); }
+
+    // Phím tắt cho chế độ Kiểm tra nhanh (1-4 chọn đáp án, Enter sang câu kế)
+    window.addEventListener('keydown', (e) => {
+      if (state.mode !== 'quiz') return;
+      if (e.key >= '1' && e.key <= '4' && !state.quiz.answered) {
+        submitQuizAnswer(Number(e.key) - 1);
+      } else if (e.key === 'Enter' && state.quiz.answered) {
+        nextQuizQuestion();
+      }
+    });
+
+    // ---------- Khởi tạo ----------
+    window.onload = function () {
+      buildPolarGrid();
+      canvasView.bindEvents();
+      renderPresetButtons();
+      renderOverrideControls();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
