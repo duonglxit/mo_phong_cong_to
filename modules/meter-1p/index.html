@@ -7,10 +7,10 @@
   <title>Mô Phỏng Đào Tạo Điện: Đấu Nối Công Tơ 1 Pha</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Be Vietnam Pro & IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../shared/css/base.css" />
   <script src="../../shared/js/theme.js"></script>
 </head>
@@ -102,7 +102,7 @@
     <section class="lg:col-span-8 flex flex-col gap-3">
 
       <!-- Toolbar: Wire Selection & Quick Controls -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
         <!-- Wire Color Picker & Remove Tool -->
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs font-semibold text-slate-400 mr-0.5 hidden sm:inline">Chọn dây:</span>
@@ -464,10 +464,10 @@
       </div>
 
       <!-- CONNECTED WIRES LIST (Easy 1-tap individual wire removal on Mobile & Desktop) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Dây đang đấu (<span id="wiredListCount">0</span>)</span>
+            <span class="text-xs font-bold text-slate-300">Dây đang đấu (<span id="wiredListCount">0</span>)</span>
             <span class="text-[11px] text-slate-500 hidden sm:inline">• Bấm dấu ✕ trên từng dây hoặc bật nút ✂️ Tháo dây để gỡ riêng từng sợi</span>
           </div>
           <button onclick="undoLastWire()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-[background-color,border-color,color,transform] duration-150" title="Tháo dây vừa nối gần nhất">
@@ -480,9 +480,9 @@
       </div>
 
       <!-- QUICK SCENARIO PRESETS (For Demo & Teaching) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Tình huống đấu nối mẫu (Bấm để xem nhanh)</span>
+          <span class="text-xs font-bold text-slate-300">Tình huống đấu nối mẫu (bấm để xem nhanh)</span>
           <span class="text-[11px] text-slate-500 hidden sm:inline">Hỗ trợ giảng viên minh họa lỗi sai & bảo vệ chọn lọc</span>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -515,9 +515,9 @@
     <aside class="lg:col-span-4 flex flex-col gap-3">
 
       <!-- 1. REALTIME DIAGNOSTIC CARD -->
-      <div id="diagCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+      <div id="diagCard" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Phân tích mạch & Chẩn đoán</h2>
+          <h2 class="text-xs font-bold text-slate-400">Phân tích mạch và chẩn đoán</h2>
           <span id="diagStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
             Chờ đóng điện
           </span>
@@ -548,9 +548,9 @@
       </div>
 
       <!-- 2. STEP-BY-STEP GUIDE PANEL (Visible in Guided Mode) -->
-      <div id="guidedPanel" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col gap-3">
+      <div id="guidedPanel" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex-1 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold text-sky-400 uppercase tracking-wider">Quy trình lắp đặt chuẩn</h2>
+          <h2 class="text-xs font-bold text-sky-400">Quy trình lắp đặt chuẩn</h2>
           <span id="guideProgressText" class="text-xs font-bold text-slate-400">0/7 bước</span>
         </div>
 
@@ -564,8 +564,8 @@
       </div>
 
       <!-- 3. PRACTICE MODE PANEL (Visible in Practice Mode) -->
-      <div id="practicePanel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col gap-3">
-        <h2 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Chế độ Tự thực hành & Kiểm tra</h2>
+      <div id="practicePanel" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4 flex-1 flex flex-col gap-3">
+        <h2 class="text-xs font-bold text-amber-400">Chế độ tự thực hành và kiểm tra</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
           Trong chế độ này, các gợi ý cực đấu sẽ bị ẩn đi. Học viên cần tự nhớ sơ đồ công tơ 1 pha (1-3 vào, 2-4 ra) qua CB sau công tơ ra tải để đấu nối và đóng điện.
         </p>

@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../shared/css/base.css" />
   <script src="../../shared/js/theme.js"></script>
 </head>
@@ -241,7 +241,7 @@
       <div id="panelExplore" class="flex flex-col gap-3">
 
         <!-- Live Diagnosis Card -->
-        <div id="diagCard" class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 shadow-lg">
+        <div id="diagCard" class="bg-slate-900 border border-emerald-500/40 rounded-xl p-4 shadow-lg">
           <div class="flex items-start gap-2.5">
             <span id="diagIcon" class="text-xl leading-none mt-0.5">✅</span>
             <div class="min-w-0 flex-1">
@@ -252,9 +252,9 @@
         </div>
 
         <!-- Scenario Presets -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="flex items-center justify-between gap-2 mb-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Tình huống mẫu</h2>
+            <h2 class="text-xs font-bold text-sky-400">Tình huống mẫu</h2>
             <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
               <input id="chkShowArcs" type="checkbox" checked onchange="toggleShowArcs(this.checked)" class="rounded border-slate-600 bg-slate-800 text-sky-500 focus-visible:ring-2 focus-visible:ring-sky-500" />
               <span>Hiện cung góc φ</span>
@@ -264,9 +264,9 @@
         </div>
 
         <!-- Load Angle & Manual Overrides -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Điều chỉnh tải & đấu nối</h2>
+            <h2 class="text-xs font-bold text-amber-400">Điều chỉnh tải và đấu nối</h2>
             <button onclick="resetToStandard()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700">
               Đặt lại chuẩn
             </button>
@@ -316,8 +316,8 @@
         </div>
 
         <!-- Per-Phase Measurement Table -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <h2 class="text-xs font-bold text-slate-300 mb-2">
             Thông số từng pha (U = 220V, I = 5A chuẩn)
           </h2>
           <div class="overflow-x-auto">
@@ -341,7 +341,7 @@
       <!-- ============ QUIZ PANEL ============ -->
       <div id="panelQuiz" class="hidden flex flex-col gap-3">
         <!-- Active Quiz View -->
-        <div id="quizActiveCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5 shadow-lg">
+        <div id="quizActiveCard" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span id="quizProgressBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
@@ -394,13 +394,13 @@
               Làm lại bộ mới
             </button>
             <button id="btnQuizNext" onclick="nextQuizQuestion()" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20">
-              Câu tiếp theo →
+              Câu tiếp theo
             </button>
           </div>
         </div>
 
         <!-- Quiz Summary View -->
-        <div id="quizSummaryCard" class="hidden bg-slate-900 border border-sky-500/40 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+        <div id="quizSummaryCard" class="hidden bg-slate-900 border border-sky-500/40 rounded-xl p-5 flex flex-col gap-4 shadow-xl">
           <div class="text-center space-y-1">
             <div class="text-3xl" id="summaryEmoji">🏆</div>
             <h2 class="text-lg font-bold text-white">Hoàn thành bài kiểm tra nhanh!</h2>
@@ -852,7 +852,7 @@
           fill: isMajor ? pal.degMajor : pal.degMinor,
           'font-size': isMajor ? 12 : 10,
           'font-weight': isMajor ? 700 : 500,
-          'font-family': 'JetBrains Mono, monospace'
+          'font-family': 'IBM Plex Mono, monospace'
         });
         lbl.textContent = `${meterDeg}°`;
         g.appendChild(lbl);
@@ -907,7 +907,7 @@
         'text-anchor': 'middle',
         fill: isReverse ? pal.revText : color,
         'font-size': 9.5, 'font-weight': 700,
-        'font-family': 'JetBrains Mono, monospace'
+        'font-family': 'IBM Plex Mono, monospace'
       });
       txt.textContent = labelText;
       parent.appendChild(bg);
@@ -1001,7 +1001,7 @@
         fill: color,
         'font-size': 11,
         'font-weight': 800,
-        'font-family': 'Inter, sans-serif'
+        'font-family': 'Be Vietnam Pro, sans-serif'
       });
       txt.textContent = labelText;
       parent.appendChild(txt);
@@ -1230,19 +1230,19 @@
       const extraNote = preset && preset.note && preset.group !== 'normal' ? ` ${preset.note}` : '';
 
       if (d.severity === 'ok') {
-        card.className = 'bg-emerald-950/35 border border-emerald-500/40 rounded-2xl p-4 shadow-lg';
+        card.className = 'bg-emerald-950/35 border border-emerald-500/40 rounded-xl p-4 shadow-lg';
         icon.textContent = '✅';
         title.className = 'text-sm font-bold text-emerald-300';
       } else if (d.severity === 'info') {
-        card.className = 'bg-sky-950/40 border border-sky-500/40 rounded-2xl p-4 shadow-lg';
+        card.className = 'bg-sky-950/40 border border-sky-500/40 rounded-xl p-4 shadow-lg';
         icon.textContent = 'ℹ️';
         title.className = 'text-sm font-bold text-sky-300';
       } else if (d.severity === 'warning') {
-        card.className = 'bg-amber-950/40 border border-amber-500/45 rounded-2xl p-4 shadow-lg';
+        card.className = 'bg-amber-950/40 border border-amber-500/45 rounded-xl p-4 shadow-lg';
         icon.textContent = '⚠️';
         title.className = 'text-sm font-bold text-amber-300';
       } else {
-        card.className = 'bg-rose-950/45 border border-rose-500/50 rounded-2xl p-4 shadow-lg';
+        card.className = 'bg-rose-950/45 border border-rose-500/50 rounded-xl p-4 shadow-lg';
         icon.textContent = '🚨';
         title.className = 'text-sm font-bold text-rose-300';
       }
@@ -1671,7 +1671,7 @@
       }
 
       const nextBtn = document.getElementById('btnQuizNext');
-      nextBtn.textContent = state.quiz.index + 1 >= QUIZ_TOTAL ? 'Xem kết quả →' : 'Câu tiếp theo →';
+      nextBtn.textContent = state.quiz.index + 1 >= QUIZ_TOTAL ? 'Xem kết quả' : 'Câu tiếp theo';
       nextBtn.classList.remove('hidden');
     }
 
